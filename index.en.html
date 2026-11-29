@@ -171,6 +171,12 @@ html += `<div class="wk" id="wx-vinegar">
     <div class="n">Extra</div>
     <div><h3>Vinegar acidity: ACID181 vs NaOH titration (+ PAL-30S refractometer)</h3><p>Weight dilution, weighed titration, shared-instrument QC; what salt, sugar and dark colour do to a conductivity meter and a refractometer; Bland–Altman with the manufacturer's spec bands</p><div class="links"><a class="main" href="labs/wx_vinegar_acid/index.html" hreflang="zh-Hant">Lab slides (Chinese only)</a><a href="labs/w04_titration/index.en.html">W4 module home</a><a href="labs/wx_vinegar_acid/results_1124.html" hreflang="zh-Hant">11/24 senior-college project results (Chinese only)</a><a href="labs/wx_vinegar_acid/results_1124_5yr.html" hreflang="zh-Hant">11/24 junior-college class results (Chinese only)</a><a href="labs/wx_vinegar_acid/hw_1124_5yr.html" hreflang="zh-Hant">Junior-college in-class assignment (Chinese only)</a><a href="labs/wx_vinegar_acid/ph_titration_5yr.html" hreflang="zh-Hant">Potentiometric titration handout (Chinese only)</a><a href="labs/wx_vinegar_acid/ai_error_hunt.html" hreflang="zh-Hant">Spot-the-AI-error exercise (Chinese only)</a></div></div>
     <span class="st ok">Online</span></div>`;
+// Extra session: ethanol in beverages (follows W13 and W14)
+html += `<div class="part">Extra session: stand-alone (can follow W14)</div>`;
+html += `<div class="wk b" id="wx-ethanol">
+    <div class="n">Extra</div>
+    <div><h3>Ethanol in beverages: two NIR spectrometers × 785 nm Raman</h3><p>IR vs Raman selection rules, Na₂SO₄ internal standard and fluorescence; why single-wavelength NIR fails and how to choose PLS latent variables; VIP chemistry check and T² applicability domain; an honest three-method comparison</p><div class="links"><a class="main" href="labs/wx_ethanol_nir_raman/index.en.html">Lab slides</a><a class="nb" href="${COLAB}NBX_ethanol_nir_raman.en.ipynb" target="_blank" rel="noopener">Colab notebook ↗</a><a href="notebooks/NBX_ethanol_nir_raman.en.ipynb" download>Jupyter .ipynb ⬇</a><a href="labs/w13_pls_acetic/index.en.html">W13 PLS I</a><a href="labs/w14_vip_plsda/index.en.html">W14 VIP and PLS-DA</a></div></div>
+    <span class="st ok">Online</span></div>`;
 document.getElementById("weeks").innerHTML = html;
 </script>
 

@@ -176,6 +176,12 @@ html += `<div class="wk" id="wx-vinegar">
     <div class="n">加開</div>
     <div><h3>醋的酸度：ACID181 vs NaOH 滴定（＋PAL-30S 折射計）</h3><p>重量稀釋、稱重滴定、機台站品管；電導度計與折射計各會被鹽、糖、深色騙到哪裡；Bland–Altman 與原廠規格帶</p><div class="links"><a class="main" href="labs/wx_vinegar_acid/index.html">實驗投影片</a><a href="labs/w04_titration/index.html">W4 模組首頁</a><a href="labs/wx_vinegar_acid/results_1124.html">11/24 二技專題實測</a><a href="labs/wx_vinegar_acid/results_1124_5yr.html">11/24 五專實測</a><a href="labs/wx_vinegar_acid/hw_1124_5yr.html">五專課堂作業</a><a href="labs/wx_vinegar_acid/ph_titration_5yr.html">電位滴定講義</a><a href="labs/wx_vinegar_acid/ai_error_hunt.html">AI 抓錯練習</a></div></div>
     <span class="st ok">已上線</span></div>`;
+// 加開課：酒精飲料乙醇定量（接在 W13、W14 之後）
+html += `<div class="part">加開課　獨立的一堂（可接在 W14 之後）</div>`;
+html += `<div class="wk b" id="wx-ethanol">
+    <div class="n">加開</div>
+    <div><h3>酒精飲料乙醇定量：兩台 NIR × 785 nm Raman</h3><p>IR 與 Raman 選擇律、Na₂SO₄ 內標與螢光；NIR 單一波長為何失敗、PLS 選 LV；VIP 化學檢查與 T² 適用範圍；三種方法誠實比較</p><div class="links"><a class="main" href="labs/wx_ethanol_nir_raman/index.html">實驗投影片</a><a class="nb" href="${COLAB}NBX_ethanol_nir_raman.ipynb" target="_blank" rel="noopener">Colab 筆記本 ↗</a><a href="notebooks/NBX_ethanol_nir_raman.ipynb" download>Jupyter .ipynb ⬇</a><a href="labs/w13_pls_acetic/index.html">W13 PLS 定量 I</a><a href="labs/w14_vip_plsda/index.html">W14 VIP 與 PLS-DA</a></div></div>
+    <span class="st ok">已上線</span></div>`;
 document.getElementById("weeks").innerHTML = html;
 </script>
 
