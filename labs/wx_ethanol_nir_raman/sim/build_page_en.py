@@ -333,7 +333,7 @@ S(F, head("Analysis ①: Raman internal-standard calibration", "Area ratio vs co
                               ["LOD (3.3 s<sub>y/x</sub> / slope)", f"{RR['lod']:.2f} % v/v"], ["RMSEP (test set)", f"{RR['rmsep']:.2f} % v/v"],
                               ["bias", f"{RR['bias']:+.2f} % v/v"]], "font-size:.9rem")
   + '<ul class="clean" style="margin-top:8px"><li>Integration: ethanol 862–902 cm⁻¹, sulfate 968–994 cm⁻¹, baseline from both sides</li>'
-  + '<li>Orange: <strong>Integrate Spectra</strong> (Integral from baseline) → Feature Constructor (ratio) → Linear Regression</li></ul>'
+  + '<li>Orange ORX: <strong>SG smoothing (7 points)</strong> → <strong>Integrate Spectra</strong> (baseline between end points) → Feature Constructor (ratio) → Linear Regression; test-set RMSEP ≈ 0.32</li></ul>'
   + f'<p class="cap" style="text-align:left">{SIM}; 13 calibration standards × 3 scans.</p></div></div>', 'data-chart="ramancal"')
 
 # 18 calc game
@@ -427,10 +427,10 @@ S(F, '''<div class="game no-nav"><div class="game-head"><span class="tag a">Mini
 
 # 30 Orange
 S(ACT, head("Orange workflow: ORX", "Two flows: one line for Raman, one PLS for NIR") + '<div class="grid2" style="margin-top:10px">'
-  + card("g", "🟣", "Raman (wx_ethanol_raman.csv)", "File → <strong>Integrate Spectra</strong> (Integral from baseline: 862–902, 968–994 cm⁻¹) → <strong>Feature Constructor</strong>: ratio = A880 / A981 → Select Rows (split = calibration) → <strong>Linear Regression</strong> (ratio → ethanol) → Test and Score (Test on test data)")
+  + card("g", "🟣", "Raman (wx_ethanol_raman.csv)", "File → Preprocess Spectra (<strong>SG smoothing, 7 points</strong>) → <strong>Integrate Spectra</strong> (Integral from baseline: 862–902, 968–994 cm⁻¹) → <strong>Feature Constructor</strong>: ratio = A880 / A981 → Select Rows (split = calibration) → <strong>Linear Regression</strong> (ratio → ethanol) → Test and Score (Test on test data)")
   + card("b", "🔵", "NIR (wx_ethanol_nirA.csv / nirB.csv)", "File → Preprocess Spectra (NIR-B: <strong>Cut</strong> to exclude 1870–2010 nm) → Select Rows (split = calibration) → <strong>PLS</strong> (Components = "
          + f"{A['lv']} / {B['lv']}, Scale ✓) → Test and Score ① (CV by feature: sample_id → RMSECV) + ② (Test on test data → RMSEP)")
-  + '</div><div class="note" style="margin-top:14px">Try: ① set NIR-B PLS to 1–10 components and find the RMSECV minimum; ② add SNV and confirm it is worse this time; ③ send the split = domain plum wine to Predictions and look at its prediction.</div>')
+  + '</div><div class="note" style="margin-top:14px"><strong>Workflow file:</strong> <code>orange/ORX_ethanol_nir_raman.ows</code> (keep it in the same folder as the three CSVs, or download the whole zip; widget titles are in Chinese). Try: ① set NIR-B PLS to 1–10 components and find the RMSECV minimum; ② add SNV and confirm it is worse this time; ③ read the plum-wine value in Predictions and interpret it together with the T² result.</div>')
 
 # 31 homework
 S(ACT, head("Homework", "Model report card × 3 + method choice") + '<div class="grid2" style="margin-top:14px">'
@@ -439,7 +439,7 @@ S(ACT, head("Homework", "Model report card × 3 + method choice") + '<div class=
   + card("g", "📊", "PLS on both NIR instruments", "RMSECV vs LV plots, preprocessing comparison, RMSEC / RMSECV / RMSEP / bias / R², VIP plot with chemical interpretation")
   + card("b", "🆚", "Choose a method", "Complete the three-method table; pick one scenario — on-line distillery monitoring, customs screening of sealed bottles, or developing a new plum wine — and justify your instrument")
   + '</div><p class="subtitle" style="margin-top:12px">Colab NBX: ' + link("https://colab.research.google.com/github/Tai-ShengYeh/food-analysis-lab/blob/main/notebooks/NBX_ethanol_nir_raman.en.ipynb", "Open NBX in Colab ↗")
-  + '<span style="white-space:nowrap">　· No-code option: ' + link("../../tools.html#orange", "Orange workflow ORX ↗") + '</span>.</p>')
+  + '<span style="white-space:nowrap">　· No-code option: ' + link("../../tools.en.html#ORX", "Orange workflow ORX ↗") + '</span>.</p>')
 
 # 32 discussion
 S(ACT, head("Report discussion", "Eight questions for your report") + '<div class="grid2" style="margin-top:10px"><ul class="clean">'

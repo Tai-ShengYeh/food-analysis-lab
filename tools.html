@@ -232,6 +232,7 @@ const W = [
   [13,"PLS I：醋酸定量","","OR13","NB11_pls_acetic.ipynb"],
   [14,"PLS II：分類與離群值","","OR14","NB12_vip_plsda_outliers.ipynb"],
   [16,"代糖專題 II","","OR16","NB13_sweetener_model.ipynb"],
+  ["X","加開：乙醇定量（NIR × Raman）","","ORX","NBX_ethanol_nir_raman.ipynb"],
   [18,"期末考","","考 Orange 或 Colab（任選）",""]
 ];
 const OR = {
@@ -241,7 +242,8 @@ const OR = {
   OR12:["OR12_pca_oils","W12 PCA：六種食用油","PCA 不做 Normalize，PC1、PC2 解釋 46.3%、28.3%（和 NB10 一致）；分數圖依油種上色，loadings 看特徵峰。"],
   OR13:["OR13_pls_acetic","W13 PLS：醋酸定量","SNV → PLS（2 LV）。以 sample_id 分組交叉驗證 RMSECV = 0.400、測試集 RMSEP = 0.427（和 NB11 一致）。"],
   OR14:["OR14_classification_outlier","W14 分類模型與離群樣品","上半：PCA 分數 → 邏輯斯迴歸，看混淆矩陣；下半：只用校正集建 PCA，把新樣品投影上去，找出模型外的樣品。"],
-  OR16:["OR16_pls_sweetener","W16 代糖專題：PLS 定量","PLS（4 LV）阿斯巴甜 RMSECV = 0.711、盲樣 RMSEP = 0.557（和 NB13 一致）；換讀 or16_sucralose.csv 就是三氯蔗糖模型。"]
+  OR16:["OR16_pls_sweetener","W16 代糖專題：PLS 定量","PLS（4 LV）阿斯巴甜 RMSECV = 0.711、盲樣 RMSEP = 0.557（和 NB13 一致）；換讀 or16_sucralose.csv 就是三氯蔗糖模型。"],
+  ORX:["ORX_ethanol_nir_raman","WX 乙醇定量：兩台 NIR × 785 nm Raman","三條流程。Raman：SG 平滑 → Integrate Spectra 扣基線積分 880／981 cm⁻¹ → ratio → Linear Regression，測試集 RMSEP = 0.318。NIR-A：PLS（5 LV）RMSECV = 0.456、RMSEP = 0.468；NIR-B：Cut 去掉 1870–2010 nm → PLS（6 LV）RMSECV = 0.138、RMSEP = 0.193（兩台都和 NBX 一致）。梅酒接到 Predictions 做適用範圍檢查。"]
 };
 const pill = (cls, href, text, extra="") => `<a class="pill ${cls}" href="${href}" ${extra}>${text}</a>`;
 let rows = "";

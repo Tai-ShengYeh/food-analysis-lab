@@ -232,6 +232,7 @@ const W = [
   [13,"PLS I: acetic acid quantification","","OR13","NB11_pls_acetic.ipynb"],
   [14,"PLS II: classification and outliers","","OR14","NB12_vip_plsda_outliers.ipynb"],
   [16,"Artificial sweetener project II","","OR16","NB13_sweetener_model.ipynb"],
+  ["X","Extra: ethanol (NIR × Raman)","","ORX","NBX_ethanol_nir_raman.en.ipynb"],
   [18,"Final exam","","Exam in Orange or Colab (your choice)",""]
 ];
 const OR = {
@@ -241,7 +242,8 @@ const OR = {
   OR12:["OR12_pca_oils","W12 PCA: six edible oils","PCA without Normalize; PC1 and PC2 explain 46.3% and 28.3% (matches NB10). Color the score plot by oil type and read the characteristic peaks in the loadings."],
   OR13:["OR13_pls_acetic","W13 PLS: acetic acid quantification","SNV → PLS (2 LV). Grouped cross-validation by sample_id gives RMSECV = 0.400; test set RMSEP = 0.427 (matches NB11)."],
   OR14:["OR14_classification_outlier","W14 Classification model and outlier samples","First half: PCA scores → logistic regression, then read the confusion matrix. Second half: build the PCA with the calibration set only, project new samples onto it, and find samples outside the model."],
-  OR16:["OR16_pls_sweetener","W16 Sweetener project: PLS quantification","PLS (4 LV) aspartame RMSECV = 0.711, blind-sample RMSEP = 0.557 (matches NB13); load or16_sucralose.csv instead for the sucralose model."]
+  OR16:["OR16_pls_sweetener","W16 Sweetener project: PLS quantification","PLS (4 LV) aspartame RMSECV = 0.711, blind-sample RMSEP = 0.557 (matches NB13); load or16_sucralose.csv instead for the sucralose model."],
+  ORX:["ORX_ethanol_nir_raman","WX Ethanol: two NIR spectrometers × 785 nm Raman","Three flows. Raman: SG smoothing → Integrate Spectra baseline integrals at 880 / 981 cm⁻¹ → ratio → Linear Regression, test-set RMSEP = 0.318. NIR-A: PLS (5 LV) RMSECV = 0.456, RMSEP = 0.468; NIR-B: Cut 1870–2010 nm → PLS (6 LV) RMSECV = 0.138, RMSEP = 0.193 (both match NBX). Plum wine goes to Predictions as an applicability-domain check. Widget titles and notes are in Chinese."]
 };
 const pill = (cls, href, text, extra="") => `<a class="pill ${cls}" href="${href}" ${extra}>${text}</a>`;
 let rows = "";

@@ -340,7 +340,7 @@ S("維持注意", head("分析 ①：Raman 內標校正線", "面積比 vs 濃�
                               ["LOD（3.3 s<sub>y/x</sub>／斜率）", f"{RR['lod']:.2f} % v/v"], ["RMSEP（測試集）", f"{RR['rmsep']:.2f} % v/v"],
                               ["bias", f"{RR['bias']:+.2f} % v/v"]], "font-size:.9rem")
   + '<ul class="clean" style="margin-top:8px"><li>積分範圍：乙醇 862–902 cm⁻¹、硫酸根 968–994 cm⁻¹，基線取兩側</li>'
-  + '<li>Orange：<strong>Integrate Spectra</strong>（Integral from baseline）→ Feature Constructor（ratio）→ Linear Regression</li></ul>'
+  + '<li>Orange ORX：<strong>SG 平滑 7 點</strong> → <strong>Integrate Spectra</strong>（端點連線扣基線）→ Feature Constructor（ratio）→ Linear Regression；測試集 RMSEP 約 0.32</li></ul>'
   + f'<p class="cap" style="text-align:left">{SIM}；13 支校正標準品 × 3 次。</p></div></div>', 'data-chart="ramancal"')
 
 # 18 calc game: kaoliang
@@ -434,10 +434,10 @@ S("維持注意", '''<div class="game no-nav"><div class="game-head"><span class
 
 # 30 Orange flow
 S("喚起行動", head("Orange 實作：ORX", "兩條流程：Raman 一條線、NIR 一個 PLS") + '<div class="grid2" style="margin-top:10px">'
-  + card("g", "🟣", "Raman（wx_ethanol_raman.csv）", "File → <strong>Integrate Spectra</strong>（Integral from baseline：862–902、968–994 cm⁻¹）→ <strong>Feature Constructor</strong>：ratio ＝ A880／A981 → Select Rows（split＝calibration）→ <strong>Linear Regression</strong>（ratio → ethanol）→ Test and Score（Test on test data）")
+  + card("g", "🟣", "Raman（wx_ethanol_raman.csv）", "File → Preprocess Spectra（<strong>SG 平滑 7 點</strong>）→ <strong>Integrate Spectra</strong>（Integral from baseline：862–902、968–994 cm⁻¹）→ <strong>Feature Constructor</strong>：ratio ＝ A880／A981 → Select Rows（split＝calibration）→ <strong>Linear Regression</strong>（ratio → ethanol）→ Test and Score（Test on test data）")
   + card("b", "🔵", "NIR（wx_ethanol_nirA.csv／nirB.csv）", "File → Preprocess Spectra（NIR-B：<strong>Cut</strong> 排除 1870–2010 nm）→ Select Rows（split＝calibration）→ <strong>PLS</strong>（Components＝"
          + f"{A['lv']}／{B['lv']}，Scale ✓）→ Test and Score ①（CV by feature：sample_id → RMSECV）＋ ②（Test on test data → RMSEP）")
-  + '</div><div class="note" style="margin-top:14px">練習：① NIR-B 的 PLS 改 1–10 個 LV，看 RMSECV 何時最小；② 加一個 SNV 前處理，確認它這次變差；③ 把 split＝domain 的梅酒接進 Predictions，看預測值。</div>')
+  + '</div><div class="note" style="margin-top:14px"><strong>流程檔：</strong><code>orange/ORX_ethanol_nir_raman.ows</code>（和三個 CSV 放在同一資料夾，或下載整包 zip）。練習：① NIR-B 的 PLS 改 1–10 個 LV，看 RMSECV 何時最小；② 加一個 SNV 前處理，確認它這次變差；③ 看 Predictions 梅酒的預測值，再和 T² 的結論一起解讀。</div>')
 
 # 31 homework
 S("喚起行動", head("課後作業", "model report card × 3 ＋ 方法選擇") + '<div class="grid2" style="margin-top:14px">'
@@ -446,7 +446,7 @@ S("喚起行動", head("課後作業", "model report card × 3 ＋ 方法選擇"
   + card("g", "📊", "NIR 兩台 PLS", "各自的 RMSECV vs LV 圖、前處理比較、RMSEC／RMSECV／RMSEP／bias／R²、VIP 圖與化學解讀")
   + card("b", "🆚", "方法選擇", "填完三方法比較表；從「酒廠線上監測」「海關快篩封瓶酒」「梅酒新產品開發」選一個情境，說明你選哪台、為什麼")
   + '</div><p class="subtitle" style="margin-top:12px">Colab NBX：' + link("https://colab.research.google.com/github/Tai-ShengYeh/food-analysis-lab/blob/main/notebooks/NBX_ethanol_nir_raman.ipynb", "在 Colab 開啟 NBX ↗")
-  + '<span style="white-space:nowrap">　・入門（不用寫程式）：' + link("../../tools.html#orange", "Orange 流程 ORX ↗") + '</span>。</p>')
+  + '<span style="white-space:nowrap">　・入門（不用寫程式）：' + link("../../tools.html#ORX", "Orange 流程 ORX ↗") + '</span>。</p>')
 
 # 32 discussion questions
 S("喚起行動", head("報告討論題", "寫進報告的 8 個問題") + '<div class="grid2" style="margin-top:10px"><ul class="clean">'
