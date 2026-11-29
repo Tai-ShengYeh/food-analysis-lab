@@ -29,8 +29,8 @@ plt.rcParams['axes.unicode_minus'] = False
 
 BASE = 'https://raw.githubusercontent.com/Tai-ShengYeh/food-analysis-lab/main/orange/'
 def load(name):
-    # 優先讀同一資料夾（或 ../data）的檔案；找不到再從 GitHub 下載
-    for p in (name, os.path.join('..', 'data', name)):
+    # 優先讀本機檔（同資料夾、../orange 或 ../data）；找不到再從 GitHub 下載
+    for p in (name, os.path.join('..', 'orange', name), os.path.join('..', 'data', name)):
         if os.path.exists(p):
             return pd.read_csv(p)
     return pd.read_csv(BASE + name)

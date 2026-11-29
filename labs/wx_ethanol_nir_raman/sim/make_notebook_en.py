@@ -31,8 +31,8 @@ plt.rcParams['axes.unicode_minus'] = False
 
 BASE = 'https://raw.githubusercontent.com/Tai-ShengYeh/food-analysis-lab/main/orange/'
 def load(name):
-    # use a local copy (this folder or ../data) if there is one; otherwise download from GitHub
-    for p in (name, os.path.join('..', 'data', name)):
+    # use a local copy (this folder, ../orange or ../data) if there is one; otherwise download from GitHub
+    for p in (name, os.path.join('..', 'orange', name), os.path.join('..', 'data', name)):
         if os.path.exists(p):
             return pd.read_csv(p)
     return pd.read_csv(BASE + name)
