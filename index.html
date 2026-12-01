@@ -162,6 +162,7 @@ W.forEach(w => {
   if (XL[n]) links.push(`<a class="xl" href="excel/${XL[n]}" download>Excel 練習檔 ⬇</a>`);
   if (ORG[n]) links.push(`<a class="or" href="tools.html#${ORG[n]}">Orange 流程 ${ORG[n]}</a>`);
   if (nb) links.push(`<a class="nb" href="${COLAB}${nb}" target="_blank" rel="noopener">Colab 筆記本 ↗</a>`);
+  if (nb) links.push(`<a class="nb" href="${COLAB}FA_formative.ipynb" target="_blank" rel="noopener">形成性評量 ${nb.slice(0,4)} ↗</a>`);
   if (nb) links.push(`<a href="notebooks/${nb}" download>Jupyter .ipynb ⬇</a>`);
   if (ch) links.push(`<a href="${DECKS}${ch[1]}" target="_blank" rel="noopener">${ch[0]} ↗</a>`);
   const st = k === "x" ? "" : (deck ? `<span class="st ok">已上線</span>` : `<span class="st soon">準備中</span>`);

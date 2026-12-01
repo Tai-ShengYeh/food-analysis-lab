@@ -157,6 +157,7 @@ W.forEach(w => {
   if (XL[n]) links.push(`<a class="xl" href="excel/${XL[n]}" download>Excel practice workbook ⬇</a>`);
   if (ORG[n]) links.push(`<a class="or" href="tools.en.html#${ORG[n]}">Orange workflow ${ORG[n]}</a>`);
   if (nb) links.push(`<a class="nb" href="${COLAB}${nb}" target="_blank" rel="noopener">Colab notebook ↗</a>`);
+  if (nb) links.push(`<a class="nb" href="${COLAB}FA_formative.ipynb" target="_blank" rel="noopener">Formative check ${nb.slice(0,4)} (in Chinese) ↗</a>`);
   if (nb) links.push(`<a href="notebooks/${nb}" download>Jupyter .ipynb ⬇</a>`);
   if (ch) links.push(`<a href="${DECKS}${ch[1]}" target="_blank" rel="noopener">${ch[0]} ↗</a>`);
   const st = k === "x" ? "" : (deck ? `<span class="st ok">Online</span>` : `<span class="st soon">Coming soon</span>`);
