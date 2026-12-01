@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>12/1 電位滴定 老師看板</title>
+<style>
+:root{--bg:#f4f7f6;--ink:#17252b;--muted:#51646b;--line:#cfdad8;--teal:#0f6b66;--pale:#9cc5c0;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{background:var(--teal);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:1.25rem}
+main{max-width:1000px;margin:0 auto;padding:14px 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;overflow-x:auto}
+h2{margin:0 0 8px;font-size:1.1rem;color:var(--teal)}
+button{font:inherit;background:var(--teal);color:#fff;border:0;border-radius:8px;padding:6px 14px;min-height:40px;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+select{font:inherit;padding:4px 8px}
+.kpi{display:flex;flex-wrap:wrap;gap:10px}.kpi div{flex:1 1 130px;background:#e6f1ef;border-radius:10px;padding:8px 12px}.kpi b{display:block;font-size:1.6rem;color:var(--teal)}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left}th{color:var(--muted);font-weight:400}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0}.bar span{width:64px;color:var(--muted);font-size:.9rem;flex:none}.bar i{height:18px;border-radius:4px;background:var(--teal)}.bar.pre i{background:var(--pale)}
+.muted{color:var(--muted);font-size:.9rem}.err{color:var(--bad)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<header><h1>12/1 電位滴定　老師看板</h1></header>
+<main>
+<div class="card row" id="auth"><button id="login">用 Google 登入</button><span id="who" class="muted">只有授權的老師帳號能讀取</span></div>
+<div id="out"></div>
+</main>
+<script type="module">
+const CHAPTER='WX-EPT-1201';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const Q=new URLSearchParams(location.search);
+let ROWS=[],KEY='',NAMES=false,ERR='';
+const at=r=>r.timestamp?.toMillis?.()??Date.parse(r.detail?.at)??0;
+
+if(Q.has('demo')){
+  const R=()=>Math.random(),pick=a=>a[Math.floor(R()*a.length)];let t=1;
+  for(let i=1;i<=17;i++){const id='DEMO'+String(i).padStart(2,'0'),sample=['v11','v10','v62','檸檬醋'][i%4];
+    const push=(question_id,detail,x={})=>ROWS.push({student_id:id,question_id,detail:{...detail,sample,at:new Date(t++*1000).toISOString()},...x});
+    push('P1',{choice:pick('AABBCD'.split(''))},{confidence:pick([1,2,3,4])});
+    const base={v11:6.05,v10:5.9,v62:3.35,檸檬醋:2.9}[sample];
+    for(const k of 'ABC')push('ST_'+k,{n:.1067,v:20,b:.17,a:+(base*(1+(R()-.5)*.02)).toFixed(2)},{is_correct:R()<.8,misconception:R()<.5?'沒扣空白':'用了別站的N'});
+    if(i<15){push('P2',{choice:pick('BCCCC'.split(''))},{confidence:pick([2,3,4])});push('REFL',{claim:'還不能說準確',evid:'酸度 6.05',mud:'為什麼 <b>KHP</b> 會一起錯'})}}
+  $('auth').innerHTML='<span class="muted">示範模式：隨機假資料，沒有連資料庫</span>';render();
+}else{
+  const V='https://www.gstatic.com/firebasejs/10.13.0/';
+  const [{initializeApp},A,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
+  // 與 assess_firebase.js 相同的公開設定（專案識別，不是密鑰；讀取權限由 Firestore 規則把關）
+  const app=initializeApp({apiKey:"AIzaSyCTLhRf7jcJH_AwUzbV4MawkrKNPrIVG5Y",authDomain:"my-teaching-tools-517a0.firebaseapp.com",projectId:"my-teaching-tools-517a0",
+    storageBucket:"my-teaching-tools-517a0.firebasestorage.app",messagingSenderId:"244288457011",appId:"1:244288457011:web:4b3ff8a846a6c50b169646"});
+  const auth=A.getAuth(app),db=F.getFirestore(app);let stop=null;
+  $('login').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>{$('out').innerHTML=`<div class="card err">登入失敗：${esc(e.code)}</div>`});
+  A.onAuthStateChanged(auth,u=>{
+    stop?.();stop=null;$('login').hidden=!!u;
+    if(!u){ROWS=[];$('out').innerHTML='';return}
+    $('who').innerHTML='已登入　<button class="ghost" id="lo">登出</button>';$('lo').onclick=()=>A.signOut(auth);
+    stop=F.onSnapshot(F.query(F.collection(db,'student_events'),F.where('chapter','==',CHAPTER)),
+      s=>{ERR='';ROWS=s.docs.map(d=>d.data({serverTimestamps:'estimate'}));render()},
+      e=>{ERR=e.code==='permission-denied'?'這個帳號沒有讀取權限。':e.message;render()});
+  });
+}
+function render(){
+  const rows=ROWS.filter(r=>r.student_id&&!/^TEST/i.test(r.student_id)).map(r=>({...r,student_id:String(r.student_id).toUpperCase()})).sort((a,b)=>at(a)-at(b));
+  const S={};for(const r of rows){const s=S[r.student_id]??={st:{}};const q=r.question_id;
+    if(q==='P1'||q==='P2')s[q]??={c:r.detail?.choice,conf:r.confidence};          // 投票取第一次
+    else if(/^ST_/.test(q)){if(r.detail?.skip||r.is_correct)s.st[q[3]]=r.detail}   // 數據取最後一次正確的
+    else if(q==='REFL')s.refl=r.detail;
+    if(r.detail?.sample)s.sample=r.detail.sample}
+  const L=Object.entries(S).sort(),n=k=>L.filter(([,s])=>s[k]).length;
+  const modes=[...new Set(rows.filter(r=>/^P/.test(r.question_id||'')).map(r=>r.detail?.naoh).filter(Boolean))];
+  const bar=o=>{const c=k=>L.filter(([,s])=>s[k]?.c===o).length,b=(k,t,cl)=>{const m=n(k)||1;return `<div class="bar ${cl}"><span>${t}</span><i style="width:${c(k)/m*60}%"></i>${c(k)} 人</div>`};
+    return `<tr><td style="width:60px;font-size:1.2rem">${o}${KEY===o?' ✓':''}</td><td>${b('P1','上機前','pre')}${b('P2','討論後','')}</td></tr>`};
+  const both=L.filter(([,s])=>s.P1&&s.P2),p=k=>both.filter(([,s])=>s[k].c===KEY).length/(both.length||1),a=p('P1'),z=p('P2');
+  const hc=L.filter(([,s])=>KEY&&s.P1&&s.P1.c!==KEY&&s.P1.conf>=3).length;
+  const med=x=>{x=x.slice().sort((p,q)=>p-q);const m=x.length>>1;return x.length?x.length%2?x[m]:(x[m-1]+x[m])/2:null};
+  const cell=(sm,k)=>{const x=L.filter(([,s])=>s.sample===sm&&s.st[k]?.a!=null).map(([,s])=>+s.st[k].a);return x.length?`${med(x).toFixed(2)} <span class="muted">(${x.length} 人)</span>`:'—'};
+  const tags={};for(const r of rows)if(/^ST_/.test(r.question_id)&&r.is_correct===false&&r.misconception)tags[r.misconception]=(tags[r.misconception]||0)+1;
+  $('out').innerHTML=`${ERR?`<div class="card err">${esc(ERR)}</div>`:''}
+  ${modes.length>1?'<div class="card err">有人開到「同一批」、有人開到「來源不同」的版本，兩版題目不同，請確認發的連結。</div>':''}
+  <div class="card kpi"><div>上機前投票<b>${n('P1')}</b></div><div>討論後投票<b>${n('P2')}</b></div><div>已離場<b>${n('refl')}</b></div></div>
+  <div class="card"><h2>投票（可投影，只有人數）</h2><table>${['A','B','C','D'].map(bar).join('')}</table>
+    <p class="row">講解時選正解：<select id="key"><option value="">未公布</option>${['A','B','C','D'].map(o=>`<option${KEY===o?' selected':''}>${o}</option>`).join('')}</select>
+    ${KEY&&both.length?`<span>兩次都投的 ${both.length} 人：${Math.round(a*100)}% → ${Math.round(z*100)}%，增益 g ＝ ${a<1?((z-a)/(1-a)).toFixed(2):'—（上機前已全對）'}；很有信心但答錯 ${hc} 人</span>`:''}</p></div>
+  <div class="card"><h2>全班酸度（g/100 mL，中位數）</h2><table><tr><th>樣品</th><th>A pH 計</th><th>B PASCO</th><th>C 酚酞</th></tr>${['v11','v10','v62','檸檬醋'].map(s=>`<tr><td>${s}</td>${['A','B','C'].map(k=>`<td>${cell(s,k)}</td>`).join('')}</tr>`).join('')}</table>
+    <p class="muted">計算時被擋下的錯：${Object.entries(tags).sort((x,y)=>y[1]-x[1]).map(([t,c])=>`${esc(t)} ${c} 次`).join('、')||'沒有'}</p></div>
+  <div class="card"><h2>最不懂的一點</h2><ul>${L.filter(([,s])=>s.refl).map(([,s])=>`<li>${esc(s.refl.mud)}</li>`).join('')||'<li class="muted">尚無</li>'}</ul></div>
+  <div class="card"><p class="row"><button class="ghost" id="nm">${NAMES?'隱藏':'顯示'}每位學生（投影前請隱藏）</button><button class="ghost" id="csv">下載 CSV</button></p>
+    ${NAMES?`<table><tr><th>學號</th><th>樣品</th><th>①</th><th>信心</th><th>③</th><th>信心</th><th>站</th><th>參與 0–4</th><th>結論／證據</th></tr>${L.map(([id,s])=>`<tr><td>${esc(id)}</td><td>${esc(s.sample)}</td><td>${esc(s.P1?.c)}</td><td>${esc(s.P1?.conf)}</td><td>${esc(s.P2?.c)}</td><td>${esc(s.P2?.conf)}</td><td>${Object.entries(s.st).map(([k,d])=>d.skip?k+'(沒做)':k).sort().join(' ')}</td><td>${part(s)}</td><td>${esc(s.refl?.claim)}／${esc(s.refl?.evid)}</td></tr>`).join('')}</table>`:''}</div>`;
+  $('key').onchange=e=>{KEY=e.target.value;render()};
+  $('nm').onclick=()=>{NAMES=!NAMES;render()};
+  $('csv').onclick=()=>{
+    const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+    const T=[['學號','樣品','上機前','信心','討論後','信心',...['A','B','C'].flatMap(k=>[k+'_N',k+'_V',k+'_空白',k+'_酸度']),'結論','證據','最不懂','參與0-4'],
+      ...L.map(([id,s])=>[id,s.sample,s.P1?.c,s.P1?.conf,s.P2?.c,s.P2?.conf,...['A','B','C'].flatMap(k=>{const d=s.st[k];return d?.skip?['沒做','','','']:[d?.n,d?.v,d?.b,d?.a]}),s.refl?.claim,s.refl?.evid,s.refl?.mud,part(s)])];
+    const u=URL.createObjectURL(new Blob(['﻿'+T.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));
+    const l=document.createElement('a');l.href=u;l.download='1201_電位滴定_投票.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
+  };
+}
+function part(s){return (s.P1?1:0)+(Object.keys(s.st).length?1:0)+(s.P2?1:0)+(s.refl?1:0)}
+</script>
+</body>
+</html>

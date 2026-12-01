@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>12/1 電位滴定 學習單</title>
+<!-- ?naoh=same：三站用同一批 NaOH；不加參數：三站 NaOH 來源不同 -->
+<script type="module" src="assess_firebase.js"></script>
+<style>
+:root{--bg:#f4f7f6;--ink:#17252b;--muted:#51646b;--line:#cfdad8;--teal:#0f6b66;--soft:#e6f1ef;--bad:#b3261e;--ok:#1f7a45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{background:var(--teal);color:#fff;padding:46px 16px 14px}
+header h1{margin:0;font-size:1.3rem}
+header p{margin:4px 0 0;font-size:.92rem}
+main{max-width:680px;margin:0 auto;padding:14px 16px 60px}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+section.lock{color:var(--muted)}
+h2{margin:0 0 8px;font-size:1.08rem;color:var(--teal)}
+p{margin:0 0 10px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.opt input{margin-top:7px;flex:none}
+.opt:has(input:checked){border-color:var(--teal);background:var(--soft)}
+.conf{display:flex;gap:8px;margin:8px 0}
+.conf label{flex:1;border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:.86rem;cursor:pointer}
+.conf label:has(input:checked){border-color:var(--teal);background:var(--soft)}
+.conf input{display:block;margin:0 auto}
+button{font:inherit;font-weight:700;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal);font-weight:400}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:8px 0}
+.grid label,label.f{font-size:.9rem;color:var(--muted);display:block}
+input[type=text],textarea,select{width:100%;font:inherit;padding:8px 10px;border:1px solid #9fb0ae;border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:64px}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:8px 12px 12px;min-width:0}
+legend{font-weight:700;padding:0 6px}
+.fb{margin:8px 0 0;font-size:.95rem}.bad{color:var(--bad)}.good{color:var(--ok)}
+.formula{background:var(--soft);border-radius:8px;padding:8px 12px;font-size:.95rem}
+#net{position:sticky;bottom:0;text-align:center;font-size:.88rem;padding:6px;background:var(--bg)}
+</style>
+</head>
+<body>
+<header><h1>12/1 電位滴定　學習單</h1><p>學習目的：能用數據判斷一個分析結果可不可信，並說出理由。</p></header>
+<main id="main"><section>載入中…若一直沒出現學號視窗，請重新整理。</section></main>
+<div id="net" role="status"></div>
+<script>
+const CHAPTER='WX-EPT-1201';
+const DIFF=new URLSearchParams(location.search).get('naoh')!=='same';
+const SAMPLES=['v11','v10','v62','檸檬醋'];
+const ST_NAME={A:'A 站　pH 計，用 V(8.20)',B:'B 站　PASCO',C:'C 站　酚酞（平均）'};
+const Q=DIFF?{
+  text:'A、B、C 三站的 NaOH 來源不同，各自用 KHP 標定過，滴的是同一瓶稀釋醋。三站算出的酸度幾乎一樣，可以說「酸度是準確的」嗎？',
+  opts:['可以，NaOH 不同還一致，就證明準確了','可以，只要相對差 ≤ 1.0%','還不行，共用的稀釋醋或 KHP 有錯，會一起錯','不能比較，NaOH 濃度不同，用掉的 mL 就不同']}
+:{text:'A、B、C 三站用同一批 NaOH 和同一瓶稀釋醋。三種方法算出的酸度幾乎一樣，可以說「酸度是準確的」嗎？',
+  opts:['可以，三種方法互相證明了','可以，只要相對差 ≤ 1.0%','還不行，NaOH 濃度或稀釋錯了，三種會一起錯','不行，一定要 A 站的 pH 計才準']};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SID=null,S=null,busy=false,wait=8000,next=0;
+const key=()=>'ept1201_'+(DIFF?'d_':'s_')+SID;
+function load(){try{S=JSON.parse(localStorage.getItem(key()))}catch(e){}
+  S=Object.assign({p1:null,p2:null,sample:'',st:{},refl:null,queue:[],draft:{}},S||{})}
+function save(){try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){}}
+
+// 先存本機、再上傳；沒網路就留在佇列，之後自動重送
+function send(ev){S.queue.push({...ev,detail:{...(ev.detail||{}),naoh:DIFF?'diff':'same',sample:S.sample||null,at:new Date().toISOString()}});save();flush()}
+async function flush(){
+  if(busy||!S)return;busy=true;
+  while(S.queue.length){
+    let ok=false;
+    try{ok=!!window.AssessFB&&await Promise.race([window.AssessFB.log(S.queue[0]),new Promise(r=>setTimeout(()=>r(false),12000))])===true}catch(e){}
+    if(!ok){next=Date.now()+wait;wait=Math.min(wait*2,120000);break}
+    wait=8000;
+    S.queue.shift();save();
+  }
+  busy=false;net();
+}
+function net(){$('net').textContent=S.queue.length?`有 ${S.queue.length} 筆還沒上傳，會自動重試，請不要關閉頁面`:(S.p1?'已全部上傳 ✓':'')}
+setInterval(()=>{if(S&&S.queue.length&&Date.now()>=next)flush()},4000);   // 失敗後等待時間加倍，最長 2 分鐘
+addEventListener('online',()=>flush());
+
+function vote(id,locked){
+  const v=S[id];
+  if(v)return `<p class="good">已送出：${v.v}（信心 ${v.c}）。${id==='p1'?'先不公布答案，做完實驗再選一次。':''}</p>`;
+  if(locked)return `<p>${locked}</p>`;
+  return Q.opts.map((o,i)=>`<label class="opt"><input type="radio" name="${id}" value="${'ABCD'[i]}"><span>${'ABCD'[i]}. ${o}</span></label>`).join('')
+   +`<p style="margin:10px 0 0">你有多確定？</p><div class="conf">${['猜的','不太確定','滿確定','非常確定'].map((t,i)=>`<label><input type="radio" name="${id}c" value="${i+1}">${t}</label>`).join('')}</div>
+   <button onclick="castVote('${id}')">送出（只能送一次）</button><p class="fb bad" id="fb-${id}"></p>`;
+}
+function castVote(id){
+  const a=document.querySelector(`input[name="${id}"]:checked`),c=document.querySelector(`input[name="${id}c"]:checked`);
+  if(!a||!c){$('fb-'+id).textContent='請選一個答案，也選你有多確定。';return}
+  S[id]={v:a.value,c:+c.value};
+  send({event_type:'answer',question_id:id.toUpperCase(),qtype:'vote',topic:'精密度與準確度',confidence:+c.value,detail:{choice:a.value}});
+  save();render();
+}
+const num=s=>{const t=String(s??'').trim().replace(/[０-９．]/g,c=>c==='．'?'.':String.fromCharCode(c.charCodeAt(0)-65248));return t===''||!isFinite(+t)?null:+t};
+function station(k){
+  const d=S.st[k],w=S.draft[k]||{};
+  if(d&&d.skip)return `<fieldset><legend>${ST_NAME[k]}</legend><p>沒做到這一站。<button class="ghost" onclick="redo('${k}')">改成有做</button></p></fieldset>`;
+  if(d)return `<fieldset><legend>${ST_NAME[k]}</legend><p>N ${d.n} M　V ${d.v} mL　空白 ${d.b} mL　酸度 <strong>${d.a}</strong> g/100 mL</p><button class="ghost" onclick="redo('${k}')">修改</button></fieldset>`;
+  const f=(x,t,ph)=>`<label>${t}<input type="text" inputmode="decimal" id="${k}${x}" value="${esc(w[x])}" placeholder="${ph}" oninput="draft('${k}','${x}',this.value)"></label>`;
+  return `<fieldset><legend>${ST_NAME[k]}</legend><div class="grid">${f('n','N（這一站瓶子上的）','例 0.1067')}${f('v','V NaOH (mL)','例 23.20')}${f('b','空白 (mL)，沒做填 0','例 0.17')}${f('a','你算的酸度 (g/100 mL)','2 位小數')}</div>
+   <div class="row"><button onclick="saveSt('${k}')">檢查並儲存</button><button class="ghost" onclick="skipSt('${k}')">這站沒做</button></div><p class="fb bad" id="fb-${k}" role="alert"></p></fieldset>`;
+}
+function draft(k,x,v){(S.draft[k]=S.draft[k]||{})[x]=v;save()}
+function redo(k){S.draft[k]=S.st[k].skip?{}:{...S.st[k]};delete S.st[k];save();render()}
+function skipSt(k){S.st[k]={skip:true};send({event_type:'self_check',question_id:'ST_'+k,qtype:'station',detail:{skip:true}});save();render()}
+function saveSt(k){
+  const g=x=>num($(k+x).value),n=g('n'),v=g('v'),b=g('b'),a=g('a'),fb=$('fb-'+k);
+  if(!S.sample){fb.textContent='請先在上面選你們的樣品。';return}
+  if([n,v,b,a].some(x=>x===null)){fb.textContent='四格都要填數字（沒做空白填 0）。';return}
+  if(n<0.05||n>0.2){fb.textContent='N 應該在 0.1 M 附近，請看這一站瓶子上的標籤。';return}
+  if(v<=0||v>60||b<0||b>=v){fb.textContent='V 或空白的數字不合理，請再看一次紀錄。';return}
+  const c=(N,V,m)=>N*V*60.05/1000/m*100, near=x=>Math.abs(a-x)<=Math.max(0.011,Math.abs(x)*0.002);
+  let tag='ok',msg='';
+  if(!near(c(n,v-b,2.5))){
+    const o=Object.entries(S.st).find(([q,d])=>q!==k&&d.n&&Math.abs(d.n-n)>1e-4&&near(c(d.n,v-b,2.5)));
+    [tag,msg]=o?['用了別站的N','你好像用了別站的 N。每一站要用那一站瓶子上的 N。']
+      :b>0&&near(c(n,v,2.5))?['沒扣空白','你好像沒有扣空白。']
+      :near(c(n,v-b,25))?['除以25','分母應該是原醋的體積，不是稀釋液的體積。']
+      :near(c(n,v-b,10))?['除以10','分母應該是每次滴定裡的原醋體積：10 × 25 ÷ 100。']
+      :near(c(n,v-b,2.5)*40/60.05)?['用40.00','醋酸的分子量是 60.05。']
+      :['其他','和公式算的不一樣，請檢查單位與每一步。'];
+  }
+  const bad=tag!=='ok';
+  send({event_type:'answer',question_id:'ST_'+k,qtype:'station',is_correct:!bad,misconception:bad?tag:null,detail:{n,v,b,a}});
+  if(bad){fb.textContent=msg;return}
+  S.st[k]={n,v,b,a};save();render();
+}
+function pickSample(v){S.sample=v;save()}
+function saveRefl(){
+  const r={};for(const x of ['claim','evid','mud'])r[x]=$('r-'+x).value.trim();
+  const fb=$('fb-r');
+  if(Object.values(r).some(x=>x.length<4)){fb.textContent='三格都要寫（至少 4 個字）。';return}
+  if(!/[0-9０-９]/.test(r.evid)){fb.textContent='「證據」要有一個你們自己的數字。';return}
+  S.refl=r;send({event_type:'self_check',question_id:'REFL',qtype:'text',detail:r});save();render();
+}
+function render(){
+  const left=['A','B','C'].filter(k=>!S.st[k]);
+  $('main').innerHTML=`
+  <section><h2>① 上機前：自己選，先不討論</h2><p>${Q.text}</p>${vote('p1')}</section>
+  <section class="${S.p1?'':'lock'}"><h2>② 做完一站填一站</h2>${!S.p1?'<p>先完成 ①。</p>':`
+    <p class="formula">酸度 ＝ N ×（V − 空白）× 60.05 ÷ 1000 ÷ 2.5 × 100</p>
+    <label class="f">你們的樣品<select onchange="pickSample(this.value)"><option value="">請選</option>${SAMPLES.map(s=>`<option${S.sample===s?' selected':''}>${s}</option>`).join('')}</select></label><p></p>
+    ${['A','B','C'].map(station).join('')}`}</section>
+  <section class="${S.p1&&!left.length?'':'lock'}"><h2>③ 看完黑板數據、討論後再選一次</h2>${S.p2||!S.p1||left.length?'':`<p>${Q.text}</p>`}${vote('p2',!S.p1?'先完成 ①。':left.length?`先填完 ②（還有 ${left.join('、')} 站；沒做到就按「這站沒做」）。`:'')}</section>
+  <section class="${S.p2?'':'lock'}"><h2>④ 離場</h2>${!S.p2?'<p>先完成 ③。</p>':S.refl?`<p class="good">已送出，謝謝。</p><p>結論：${esc(S.refl.claim)}<br>證據：${esc(S.refl.evid)}<br>最不懂：${esc(S.refl.mud)}</p>`:`
+    <label class="f">結論：你們那瓶的結果可不可信？為什麼？<textarea id="r-claim" maxlength="300"></textarea></label>
+    <label class="f">證據：寫出你們自己的一個數字<textarea id="r-evid" maxlength="300"></textarea></label>
+    <label class="f">今天最不懂的一點（下週開場回答最多人問的）<textarea id="r-mud" maxlength="300"></textarea></label>
+    <p></p><button onclick="saveRefl()">送出</button><p class="fb bad" id="fb-r" role="alert"></p>`}</section>`;
+  net();
+}
+async function start(){
+  for(let i=0;i<80&&!window.AssessFB;i++)await new Promise(r=>setTimeout(r,100));
+  if(!window.AssessFB){$('main').innerHTML='<section>連不上登入系統。請檢查網路後重新整理，或跟老師拿紙本。</section>';return}
+  await window.AssessFB.init({chapter:CHAPTER,game:'ept_vote',class_id:'B',course:'5z_food_analysis'});
+  SID=String(window.AssessFB.getStudentId()).toUpperCase();load();render();flush();
+}
+start();
+</script>
+</body>
+</html>
