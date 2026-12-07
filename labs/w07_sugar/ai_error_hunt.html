@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 抓錯練習：總醣與檢量線</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--ink:#1e293b;--ink-2:#475569;--ink-3:#94a3b8;--line:#e2e8f0;--accent:#4f46e5;--accent-2:#db2777;--ok:#059669;--bad:#dc2626;--warn:#b45309;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC',sans-serif;font-size:17px;line-height:1.7}
+header{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:22px 16px 18px}
+header .w{max-width:820px;margin:0 auto}
+header h1{margin:0;font-size:1.5rem;font-weight:900}
+header p{margin:4px 0 0;opacity:.9;font-size:.92rem}
+main{max-width:820px;margin:0 auto;padding:18px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;overflow-wrap:anywhere}
+.check{background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--warn)}
+.check h2{margin:0 0 6px;font-size:1.1rem;color:var(--warn)}
+.check ul{margin:0;padding-left:1.3em}
+h2.it{font-size:1.25rem;margin:0 0 8px}
+.qbox{background:#eef2ff;border-radius:8px;padding:10px 14px;margin:8px 0;white-space:pre-wrap}
+.lab{font-weight:700;margin-top:14px}
+.cap{color:var(--ink-3);font-size:.85rem;margin-bottom:6px}
+.ai{border:1px dashed var(--line);border-radius:10px;padding:6px 14px;background:#fcfcfd;overflow-x:auto}
+.ai h1,.ai h2,.ai h3,.ai h4{font-size:1.05rem;margin:.8em 0 .3em}
+.ai p{margin:.5em 0}
+.ai blockquote{margin:.5em 0;padding-left:12px;border-left:3px solid var(--line);color:var(--ink-2)}
+.ai pre{white-space:pre-wrap}
+.tw{overflow-x:auto}
+.ai table{border-collapse:collapse;margin:8px 0}
+.ai th,.ai td{border:1px solid var(--line);padding:4px 10px;font-size:.95rem}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+.mine{border-top:1px dashed var(--line);margin-top:14px;padding-top:10px}
+.mine label.opt{margin-right:18px;cursor:pointer}
+.mine input[type=radio]{accent-color:var(--accent);margin-right:4px}
+textarea,input[type=text]{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;width:100%}
+textarea{min-height:90px}
+input[type=text]{margin-top:2px}
+textarea:focus,input:focus{outline:none;border-color:var(--accent)}
+.fld{margin-top:8px}.fld span{display:block;font-weight:700;font-size:.95rem}
+button.pb{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who .full{grid-column:1/-1}
+select{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;width:100%;background:#fff}
+.conf{margin-top:8px}
+.msg{margin-top:10px;font-weight:700}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.miss{outline:3px solid #fca5a5;outline-offset:2px}
+button.pb:disabled{opacity:.5;cursor:default}
+@media(max-width:520px){.who{grid-template-columns:1fr}}
+.badge{display:inline-block;padding:2px 12px;border-radius:999px;color:#fff;font-weight:700;font-size:.95rem}
+.badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}
+.tag{display:inline-block;background:#eef2ff;color:var(--accent);border-radius:6px;padding:0 8px;margin:0 4px 4px 0;font-size:.85rem}
+.keybox{background:#fffbeb;border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;margin-top:12px}
+.keybox ul{margin:4px 0;padding-left:1.3em}
+.src{color:var(--ink-3);font-size:.8rem;font-family:var(--mono)}
+.teach{color:var(--accent-2);font-weight:700}
+@media print{
+  body{background:#fff;font-size:11.5pt;line-height:1.55}
+  header{background:#fff;color:#000;padding:0 0 6px;border-bottom:1.5px solid #000}
+  .noprint,button{display:none!important}
+  .card{border:1px solid #999;border-radius:6px;box-shadow:none}
+  .item{break-inside:avoid-page}
+  .item .qbox,.item .lab,.item .cap{break-after:avoid}
+  textarea{border:1px solid #666;min-height:3.2cm;resize:none}
+  input[type=text]{border:0;border-bottom:1px solid #000;border-radius:0}
+  .ai{overflow:visible}
+  @page{size:A4;margin:14mm}
+}
+</style>
+</head>
+<body data-mode="student">
+<header><div class="w"><h1>AI 抓錯練習：總醣與檢量線</h1><p>找出「AI 同學」解答裡的錯誤</p></div></header>
+<main>
+<div class="card"><p style="margin:0">下面 6 份解答是「AI 同學」（在老師電腦上跑的小型開源模型）寫的，原文照登，文字和排版都沒改。有的對、有的錯。每題判斷：這份解答對不對？錯在哪一步？正確答案是多少？說不出錯在哪就不要只猜「錯」。題目是酚硫酸法總醣與檢量線的計算。</p><p class="noprint" style="margin:10px 0 0"><button class="pb" onclick="window.print()">列印</button></p></div>
+<div class="card"><div class="who"><div class="fld"><span>學號</span><input type="text" id="sid" autocomplete="off"></div><div class="fld"><span>姓名</span><input type="text" id="sname" autocomplete="off"></div><div class="fld full"><span>班級</span><select id="course"><option value="">請選班級</option><option>五專五甲 食品分析實驗二</option><option>四技 食品分析實驗</option><option>五專四 食品分析實驗一</option></select></div></div></div>
+<div class="card check"><h2>抓錯檢查清單</h2><ul><li>單位（mg/mL↔μg/mL、g/100 g）</li><li>檢量線的 x、y 軸與斜率截距</li><li>稀釋倍數與取樣量</li><li>每一步按計算機重算</li><li>有效數字與四捨五入</li><li>吸光度是否落在檢量線範圍內</li><li>理由對不對，不只看結論</li></ul></div>
+<section class="card item" id="item1">
+<h2 class="it">第 1 題</h2>
+<div class="qbox">酚硫酸法測總醣要先配葡萄糖標準液。秤 0.2500 g 葡萄糖，溶解後定容到 250 mL 當儲備液。取 5 mL 儲備液到 50 mL 定量瓶，加水到刻度，當工作液。再分別取 1、2、3、4、5 mL 工作液到五支 10 mL 定量瓶，加水到刻度。請問儲備液、工作液和五支標準液的濃度各是多少 μg/mL？</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gpt-oss:20b</div>
+<div class="ai" id="ai1"><pre style="white-space:pre-wrap">**計算步驟（繁體中文）**
+
+1. **先算葡萄糖的摩爾質量**  
+   葡萄糖 (C₆H₁₂O₆) 的摩爾質量 = 180.16 g mol⁻¹  
+
+2. **儲備液（stock solution）**  
+   - 先把 0.2500 g 葡萄糖溶解，定容至 250 mL。  
+   - 這表示：  
+     \[
+     C_{\text{stock}}=\frac{0.2500\ \text{g}}{0.250\ \text{L}}=1.000\ \text{g L}^{-1}
+     \]
+   - 把 1 g L⁻¹ 轉成 μg mL⁻¹：  
+     \[
+     1\ \text{g L}^{-1}=1\,000\,000\ \mu\text{g L}^{-1}= \frac{1\,000\,000}{1000}\ \mu\text{g mL}^{-1}=1000\ \mu\text{g mL}^{-1}
+     \]
+   **答案**：儲備液濃度 = **1000 µg mL⁻¹**
+
+3. **工作液（working solution）**  
+   - 從儲備液取 5 mL，定容至 50 mL。  
+   - 這相當於 5 mL / 50 mL = 1/10 的稀釋。  
+   - 所以  
+     \[
+     C_{\text{work}} = \frac{1}{10}\times C_{\text{stock}} = \frac{1}{10}\times 1000\ \mu\text{g mL}^{-1}=100\ \mu\text{g mL}^{-1}
+     \]
+   **答案**：工作液濃度 = **100 µg mL⁻¹**
+
+4. **五支標準液**  
+   每支都是把不同體積的工作液稀釋到 10 mL。  
+   - **1 mL** → 1 mL / 10 mL = 1/10  
+     \[
+     C_1 = \frac{1}{10}\times 100 = 10\ \mu\text{g mL}^{-1}
+     \]
+   - **2 mL** → 2/10 = 1/5  
+     \[
+     C_2 = \frac{1}{5}\times 100 = 20\ \mu\text{g mL}^{-1}
+     \]
+   - **3 mL** → 3/10 = 0.3  
+     \[
+     C_3 = 0.3\times 100 = 30\ \mu\text{g mL}^{-1}
+     \]
+   - **4 mL** → 4/10 = 0.4  
+     \[
+     C_4 = 0.4\times 100 = 40\ \mu\text{g mL}^{-1}
+     \]
+   - **5 mL** → 5/10 = 1/2  
+     \[
+     C_5 = \frac{1}{2}\times 100 = 50\ \mu\text{g mL}^{-1}
+     \]
+   **答案**：  
+   - 標準液 1：10 µg mL⁻¹  
+   - 標準液 2：20 µg mL⁻¹  
+   - 標準液 3：30 µg mL⁻¹  
+   - 標準液 4：40 µg mL⁻¹  
+   - 標準液 5：50 µg mL⁻¹
+
+---
+
+**總結**
+
+| 方案 | 濃度 (µg mL⁻¹) |
+|------|---------------|
+| 儲備液 | 1000 |
+| 工作液 | 100 |
+| 標準液 1 | 10 |
+| 標準液 2 | 20 |
+| 標準液 3 | 30 |
+| 標準液 4 | 40 |
+| 標準液 5 | 50 |
+
+這樣就完成了從原始 0.2500 g 葡萄糖到最終各種濃度的計算。祝你實驗順利！</pre></div>
+<div class="mine" id="mine1"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v1" value="對"> 對</label><label class="opt"><input type="radio" name="v1" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c1" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c1" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c1" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why1"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans1"></div></div>
+</section>
+<section class="card item" id="item2">
+<h2 class="it">第 2 題</h2>
+<div class="qbox">葡萄糖標準液濃度（μg/mL）：10、20、30、40、50；扣除空白後 490 nm 的吸光值依序是 0.112、0.218、0.335、0.441、0.552。請用最小平方法算出檢量線（吸光值 = 斜率 × 濃度 + 截距）的斜率、截距和 R²。</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gemma4:e4b</div>
+<div class="ai" id="ai2"><pre style="white-space:pre-wrap">同學你好，這道題目是典型的**最小平方法（Least Squares Method）**擬合直線的應用，用於建立「吸光度 vs. 濃度」的檢量線。
+
+我會一步一步地為你計算出斜率（Slope）、截距（Intercept）和決定係數 $R^2$。
+
+---
+
+### 1. 整理資料
+
+首先，我們將題目給的數據整理成兩個欄位：
+*   **濃度 ($X$)**：葡萄糖標準液濃度 ($\mu\text{g/mL}$)
+*   **吸光值 ($Y$)**：扣除空白後 490 nm 的吸光值
+
+| 濃度 $X$ ($\mu\text{g/mL}$) | 吸光值 $Y$ |
+| :-----------------------: | :--------: |
+| 10                        | 0.112      |
+| 20                        | 0.218      |
+| 30                        | 0.335      |
+| 40                        | 0.441      |
+| 50                        | 0.552      |
+
+數據點總數 $n = 5$。
+
+### 2. 計算所需統計量
+
+根據最小平方法，我們需要計算以下幾個總和：
+1.  $\sum X$：所有濃度的總和
+2.  $\sum Y$：所有吸光值的總和
+3.  $\sum X^2$：所有濃度平方的總和
+4.  $\sum XY$：所有 (濃度 $\times$ 吸光值) 的總和
+
+**計算步驟：**
+
+1.  **$\sum X$** $= 10 + 20 + 30 + 40 + 50 = 150$
+2.  **$\sum Y$** $= 0.112 + 0.218 + 0.335 + 0.441 + 0.552 = 1.658$
+3.  **$\sum X^2$** $= 10^2 + 20^2 + 30^2 + 40^2 + 50^2$
+    $= 100 + 400 + 900 + 1600 + 2500 = 5500$
+4.  **$\sum XY$** $= (10 \times 0.112) + (20 \times 0.218) + (30 \times 0.335) + (40 \times 0.441) + (50 \times 0.552)$
+    $= 1.12 + 4.36 + 10.05 + 17.64 + 27.60 = 60.77$
+
+### 3. 計算斜率（Slope, $b$）和截距（Intercept, $a$）
+
+檢量線公式為：$\text{吸光值} (Y) = \text{斜率} (b) \times \text{濃度} (X) + \text{截距} (a)$
+
+#### A. 計算斜率 ($b$)
+$$b = \frac{n(\sum XY) - (\sum X)(\sum Y)}{n(\sum X^2) - (\sum X)^2}$$
+
+代入數值：
+$$b = \frac{5(60.77) - (150)(1.658)}{5(5500) - (150)^2}$$
+$$b = \frac{303.85 - 248.7}{27500 - 22500}$$
+$$b = \frac{55.15}{5000}$$
+$$\mathbf{b = 0.01103}$$
+
+#### B. 計算截距 ($a$)
+$$a = \bar{Y} - b\bar{X}$$
+其中，$\bar{Y} = \frac{\sum Y}{n}$，$\bar{X} = \frac{\sum X}{n}$
+
+1.  計算平均值：
+    $$\bar{X} = \frac{150}{5} = 30$$
+    $$\bar{Y} = \frac{1.658}{5} = 0.3316$$
+
+2.  計算截距 $a$：
+    $$a = 0.3316 - (0.01103 \times 30)$$
+    $$a = 0.3316 - 0.3309$$
+    $$\mathbf{a = 0.0007}$$
+
+### 4. 計算決定係數 ($R^2$)
+
+$R^2$ 衡量擬合線與原始數據點的貼合程度，越接近 1 越好。
+
+$$R^2 = \frac{\left[n(\sum XY) - (\sum X)(\sum Y)\right]^2}{\left[n\sum X^2 - (\sum X)^2\right] \left[n\sum Y^2 - (\sum Y)^2\right]}$$
+
+**步驟 4.1：計算 $\sum Y^2$**
+$$\sum Y^2 = (0.112)^2 + (0.218)^2 + (0.335)^2 + (0.441)^2 + (0.552)^2$$
+$$\sum Y^2 = 0.012544 + 0.047524 + 0.112225 + 0.194481 + 0.304704$$
+$$\sum Y^2 = 0.661478$$
+
+**步驟 4.2：計算 $R^2$ 的分母第二部分**
+$$n\sum Y^2 - (\sum Y)^2 = 5(0.661478) - (1.658)^2$$
+$$= 3.30739 - 2.748964$$
+$$= 0.558426$$
+
+**步驟 4.3：計算 $R^2$**
+我們已經知道：
+*   分子部分 (來自斜率計算)：$55.15$
+*   分母第一部分 (來自斜率計算)：$5000$
+*   分母第二部分 (剛計算)：$0.558426$
+
+$$R^2 = \frac{(55.15)^2}{5000 \times 0.558426}$$
+$$R^2 = \frac{3041.5225}{2792.13}$$
+$$\mathbf{R^2 \approx 1.089}$$
+*(注意：由於計算過程涉及大量小數點，此數值非常接近 1，表示線性相關性極強。)*
+
+---
+
+### 最終答案總結
+
+使用最小平方法擬合檢量線 ($\text{吸光值} = \text{斜率} \times \text{濃度} + \text{截距}$)，得到的結果為：
+
+*   **斜率 (Slope)**：**0.01103**
+*   **截距 (Intercept)**：**0.0007**
+*   **決定係數 ($R^2$)**：**1.089** (或 $\approx 1.00$，視乎計算精確度，但 $1.089$ 是根據上述數據計算的數值)
+
+**檢量線方程式：**
+$$\text{吸光值} = 0.01103 \times \text{濃度} + 0.0007$$</pre></div>
+<div class="mine" id="mine2"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v2" value="對"> 對</label><label class="opt"><input type="radio" name="v2" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c2" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c2" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c2" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why2"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans2"></div></div>
+</section>
+<section class="card item" id="item3">
+<h2 class="it">第 3 題</h2>
+<div class="qbox">酚硫酸法的檢量線是 A = 0.0110 C + 0.0020（C 的單位是 μg/mL，A 是扣除試劑空白後的吸光值）。運動飲料取 1 mL 到 100 mL 定量瓶加水到刻度，再取這個稀釋液 5 mL 到另一支 100 mL 定量瓶加水到刻度，拿第二次的稀釋液做呈色，吸光值 0.340；試劑空白的吸光值 0.012。請算這瓶運動飲料的總醣是多少 g/100 mL。</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gemma4:e4b</div>
+<div class="ai" id="ai3"><pre style="white-space:pre-wrap">這是一個典型的溶液分析學（Colorimetric Method）的題目，需要利用給定的檢量線和稀釋步驟，計算出原始樣品中特定物質（總醣）的濃度。
+
+我會一步一步地用繁體中文為您計算過程。
+
+---
+
+### 💡 概念回顧與步驟規劃
+
+1. **檢量線公式：** $A = 0.0110 C + 0.0020$
+   * $A$：扣除試劑空白後的吸光值 (Absorbance)。
+   * $C$：樣品在呈色步驟的濃度 ($\mu\text{g/mL}$)。
+2. **已知數據：**
+   * 第一次稀釋：取 $1 \text{ mL}$ 樣品 $\rightarrow$ $100 \text{ mL}$ 定量瓶。
+   * 第二次稀釋：取 $5 \text{ mL}$ 第一次稀釋液 $\rightarrow$ $100 \text{ mL}$ 定量瓶。
+   * **最終吸光值 ($A_{\text{measured}}$)：** $0.340$
+   * **試劑空白吸光值 ($A_{\text{blank}}$)：** $0.012$
+3. **目標：** 計算原運動飲料的總醣濃度 ($\text{g}/100 \text{ mL}$)。
+
+---
+
+### 🧪 第一步：計算樣品在呈色步驟的「校正吸光值」 (A)
+
+檢量線 $A = 0.0110 C + 0.0020$ 中的 $A$ 必須是**扣除試劑空白後**的吸光值。
+
+$$\text{校正吸光值} (A) = \text{測得吸光值} - \text{試劑空白吸光值}$$
+$$A = 0.340 - 0.012$$
+$$A = 0.328$$
+
+### 🧪 第二步：根據檢量線計算「第二次稀釋液」的濃度 (C)
+
+現在我們將計算出的校正吸光值 $A = 0.328$ 代入檢量線公式，解出 $C$（即第二次稀釋液的濃度）。
+
+$$A = 0.0110 C + 0.0020$$
+$$0.328 = 0.0110 C + 0.0020$$
+
+將常數項移到左邊：
+$$0.328 - 0.0020 = 0.0110 C$$
+$$0.326 = 0.0110 C$$
+
+解出 $C$：
+$$C = \frac{0.326}{0.0110}$$
+$$C \approx 29.636 \ \mu\text{g/mL}$$
+
+**此 $C$ 是第二次稀釋液的濃度。**
+
+### 🧪 第三步：計算「第一次稀釋液」的濃度 ($\text{C}_{\text{1}}$)
+
+我們知道從 $100 \text{ mL}$ 的第一次稀釋液中，取了 $5 \text{ mL}$，稀釋到了 $100 \text{ mL}$ 的第二次定容瓶中。這是一個稀釋計算。
+
+$$\text{濃度}_{\text{初}} \times \text{體積}_{\text{取}} = \text{濃度}_{\text{終}} \times \text{體積}_{\text{終}}$$
+
+$$\text{C}_{\text{1}} \times 5 \text{ mL} = C \times 100 \text{ mL}$$
+
+$$\text{C}_{\text{1}} = \frac{C \times 100}{5}$$
+$$\text{C}_{\text{1}} = C \times 20$$
+$$\text{C}_{\text{1}} = 29.636 \ \mu\text{g/mL} \times 20$$
+$$\text{C}_{\text{1}} \approx 592.72 \ \mu\text{g/mL}$$
+
+**此 $\text{C}_{\text{1}}$ 是第一次稀釋液的濃度。**
+
+### 🧪 第四步：計算原始樣品（運動飲料）的濃度 ($\text{C}_{\text{original}}$)
+
+我們知道原始樣品中取了 $1 \text{ mL}$，稀釋到了 $100 \text{ mL}$ 的第一次定容瓶中。
+
+$$\text{濃度}_{\text{原始}} \times \text{體積}_{\text{取}} = \text{濃度}_{\text{1}} \times \text{體積}_{\text{終}}$$
+
+$$\text{C}_{\text{original}} \times 1 \text{ mL} = \text{C}_{\text{1}} \times 100 \text{ mL}$$
+
+$$\text{C}_{\text{original}} = \frac{\text{C}_{\text{1}} \times 100}{1}$$
+$$\text{C}_{\text{original}} = 592.72 \ \mu\text{g/mL} \times 100$$
+$$\text{C}_{\text{original}} \approx 59272 \ \mu\text{g/mL}$$
+
+### 🧪 第五步：單位換算至 $\text{g}/100 \text{ mL}$
+
+題目要求最終答案單位是 $\text{g}/100 \text{ mL}$。
+
+1. **單位換算：**
+   * $\text{濃度} = 59272 \ \mu\text{g}/\text{mL}$
+   * $\text{因為 } 1 \text{ g} = 1,000,000 \mu\text{g}$
+   * $\text{因為 } 100 \text{ mL} = 100 \text{ mL}$
+
+2. **計算 $\text{g}/100 \text{ mL}$：**
+   $$\text{總醣濃度} \left(\frac{\text{g}}{100 \text{ mL}}\right) = \text{C}_{\text{original}} \left(\frac{\mu\text{g}}{\text{mL}}\right) \times \frac{1 \text{ g}}{1,000,000 \mu\text{g}} \times \frac{100 \text{ mL}}{100 \text{ mL}}$$
+
+   * **簡化計算：** 我們只需要計算 $\text{C}_{\text{original}}$ 相當於 $100 \text{ mL}$ 體積時的 $\text{g}$ 數。
+   $$\text{總醣} \left(\frac{\text{g}}{100 \text{ mL}}\right) = \frac{59272 \ \mu\text{g}}{\text{mL}} \times \frac{100 \text{ mL}}{100 \text{ mL}} \times \frac{1 \text{ g}}{1,000,000 \mu\text{g}}$$
+   $$\text{總醣} = \frac{59272}{10,000,000}$$
+   $$\text{總醣} \approx 0.0059272 \text{ g}/100 \text{ mL}$$
+
+---
+
+## 🏆 最終答案
+
+根據計算，這瓶運動飲料的總醣濃度約為 $0.00593 \text{ g}/100 \text{ mL}$ (保留三位有效數字)。
+
+**答案：$0.00593 \text{ g}/100 \text{ mL}$**</pre></div>
+<div class="mine" id="mine3"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v3" value="對"> 對</label><label class="opt"><input type="radio" name="v3" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c3" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c3" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c3" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why3"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans3"></div></div>
+</section>
+<section class="card item" id="item4">
+<h2 class="it">第 4 題</h2>
+<div class="qbox">酚硫酸法的檢量線是 A = 0.0110 C + 0.0020（C 的單位是 μg/mL），標準液的濃度範圍是 10 到 50 μg/mL。一瓶果汁稀釋 500 倍後，扣除空白的吸光值是 0.925。同學想直接代入檢量線算濃度。請問可以這樣做嗎？為什麼？如果改成稀釋 2000 倍，吸光值大約會是多少？</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gemma4:e4b</div>
+<div class="ai" id="ai4"><pre style="white-space:pre-wrap">同學你好，不用擔心，這類題目是分析化學中非常常見的應用題。我會用繁體中文一步一步地為你詳細講解，讓你清楚明白原理和計算步驟。
+
+---
+
+## 🧪 問題分析與解答步驟
+
+這題主要考查你對**檢量線（Calibration Curve）**的理解，以及**稀釋倍數**對測量結果的影響。
+
+### 第一部分：判斷「直接代入檢量線」是否正確，以及原因？
+
+**【檢量線公式】**
+$$A = 0.0110 C + 0.0020$$
+* $A$：吸光度（Absorbance）
+* $C$：溶液濃度（$\mu\text{g/mL}$）
+
+**【已知數據】**
+1. 原始試料稀釋倍數：$D_1 = 500$ 倍
+2. 扣除空白後的吸光度：$A_{\text{meas}} = 0.925$
+
+**【分析與判斷】**
+
+**結論：不可以直接將 $A_{\text{meas}} = 0.925$ 代入檢量線來計算濃度 $C$。**
+
+**原因解釋（這是最關鍵的部分）：**
+
+1. **檢量線的建立前提：** 建立檢量線（$A = mC + b$）時，我們所測量的吸光度 $A$ 必須對應的是**已知濃度 $C$ 的標準溶液**。
+2. **測量值 $A_{\text{meas}}$ 的意義：** 你測量到的吸光度 $A_{\text{meas}} = 0.925$，這個值是**經過了 $500$ 倍稀釋**的果汁溶液的訊號。
+3. **濃度與吸光度的關係（Beer-Lambert 定律的應用）：**
+    * 如果你直接將 $A = 0.925$ 代入公式，你算出來的 $C$ 會是**「假設這個吸光度 $0.925$ 來自於一個未經稀釋的、濃度為 $C$ 的溶液」**的濃度。
+    * 但實際上，你的 $0.925$ 已經被稀釋了 $500$ 倍。因此，你算出來的 $C$ 值，會比真實的果汁濃度**高出 $500$ 倍**。
+
+**正確的做法（如果一定要用檢量線）：**
+
+要用檢量線計算，你需要先**「反推」**出這個吸光度 $0.925$ 對應的**「原始（未稀釋）濃度」**，或者更簡單地，計算出**「實際濃度 $C_{\text{actual}}$」**：
+
+$$C_{\text{actual}} = \frac{C_{\text{calculated}}}{D}$$
+
+其中，$C_{\text{calculated}}$ 是用 $A_{\text{meas}}$ 代入檢量線算出來的「虛擬濃度」，$D$ 是稀釋倍數（$500$）。
+
+---
+
+### 第二部分：如果改成稀釋 2000 倍，吸光值大約會是多少？
+
+這部分問題是假設我們「按照原比例稀釋」來估算新的吸光度。
+
+**【核心原理】**
+吸光度（$A$）與物質的濃度（$C$）是**成正比**的關係（在線性範圍內）。
+$$A \propto C$$
+
+**【已知條件】**
+1. 第一次稀釋倍數：$D_1 = 500$ 倍，得到吸光度 $A_1 = 0.925$。
+2. 假設的第二次稀釋倍數：$D_2 = 2000$ 倍。
+
+**【計算步驟】**
+
+我們可以用比例關係來計算新的吸光度 $A_2$：
+
+$$\frac{A_2}{A_1} = \frac{D_2}{D_1}$$
+
+$$A_2 = A_1 \times \frac{D_2}{D_1}$$
+
+代入數值：
+$$A_2 = 0.925 \times \frac{2000}{500}$$
+
+$$A_2 = 0.925 \times 4$$
+
+$$A_2 = 3.70$$
+
+**【重要提醒】**
+這個計算結果 $A_2 = 3.70$ 的數值，**極有可能會超出你檢量線所涵蓋的線性範圍**。
+
+*   **檢量線的範圍：** $10$ 到 $50 \, \mu\text{g/mL}$。
+*   **吸光度的範圍：** 我們需要找出 $C=10$ 和 $C=50$ 時的 $A$ 值：
+    *   $A_{\text{min}} = 0.0110(10) + 0.0020 = 0.112$
+    *   $A_{\text{max}} = 0.0110(50) + 0.0020 = 0.552$
+*   **結論：** 計算出的 $A_2 = 3.70$ 遠大於檢量線的最高值 $0.552$。這代表當你稀釋到 $2000$ 倍時，測得的吸光度已經**超過了儀器的線性測定範圍（Detector Saturation）**，數據將不準確，需要進行更極端的稀釋。
+
+---
+
+## 📝 最終答案總結
+
+1.  **可以這樣做嗎？**
+    *   **不可以。**
+2.  **為什麼？**
+    *   因為你測得的吸光度 $0.925$ 是**經過 $500$ 倍稀釋後的訊號**。直接代入檢量線，會誤判這個吸光度對應的濃度是**未稀釋的濃度**，導致計算出的濃度會比真實值高出 $500$ 倍。
+3.  **如果改成稀釋 $2000$ 倍，吸光值大約會是多少？**
+    *   根據比例計算，吸光值大約會是 $\mathbf{3.70}$。
+    *   **但請注意：** 這個數值遠超過檢量線所涵蓋的線性範圍（最大約 $0.552$），實際測量時儀器可能無法準確讀出此值。</pre></div>
+<div class="mine" id="mine4"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v4" value="對"> 對</label><label class="opt"><input type="radio" name="v4" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c4" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c4" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c4" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why4"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans4"></div></div>
+</section>
+<section class="card item" id="item5">
+<h2 class="it">第 5 題</h2>
+<div class="qbox">酚硫酸法的檢量線斜率是 0.0110（吸光值／(μg/mL)）。試劑空白重複測 7 次，吸光值的標準差是 0.0030。請用 LOD = 3.3 × 空白標準差 ÷ 斜率、LOQ = 10 × 空白標準差 ÷ 斜率，算出偵測極限和定量極限（μg/mL）。如果樣品要稀釋 2000 倍才上機，換算回原樣品，定量極限是多少 g/100 mL？</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gpt-oss:20b</div>
+<div class="ai" id="ai5"><pre style="white-space:pre-wrap">**1. 先算檢量線斜率、空白標準差的值**  
+
+| 參數 | 數值 |
+|------|------|
+| 斜率（Slope） | 0.0110  (吸光值／μg mL⁻¹) |
+| 空白標準差（σblank） | 0.0030  (吸光值) |
+
+---
+
+**2. 依公式計算偵測極限 (LOD) 與定量極限 (LOQ)**  
+
+\[
+\text{LOD} = \frac{3.3 \times \sigma_{\text{blank}}}{\text{slope}}
+\]
+\[
+\text{LOQ} = \frac{10 \times \sigma_{\text{blank}}}{\text{slope}}
+\]
+
+**LOD**
+
+\[
+\text{LOD}= \frac{3.3 \times 0.0030}{0.0110}
+          = \frac{0.0099}{0.0110}
+          = 0.900 \;\text{μg mL}^{-1}
+\]
+
+**LOQ**
+
+\[
+\text{LOQ}= \frac{10 \times 0.0030}{0.0110}
+          = \frac{0.030}{0.0110}
+          = 2.727 \;\text{μg mL}^{-1}
+          \;\approx\; 2.73 \;\text{μg mL}^{-1}
+\]
+
+---
+
+**3. 轉回原始樣品濃度（稀釋 2000 倍）**
+
+樣品在儀器上測得的濃度需要乘以稀釋倍數才能得到原始樣品的濃度。
+
+\[
+\text{原始濃度} = \text{測得濃度} \times 2000
+\]
+
+對 LOQ：
+
+\[
+\text{LOQ}_{\text{原始}} = 2.73\;\text{μg mL}^{-1} \times 2000
+                          = 5460\;\text{μg mL}^{-1}
+\]
+
+將 μg mL⁻¹ 轉為 g / 100 mL：
+
+\[
+5460\;\text{μg mL}^{-1} = 5.46\;\text{mg mL}^{-1}
+\]
+
+\[
+5.46\;\text{mg mL}^{-1} \times 100\;\text{mL} = 546\;\text{mg}
+      = 0.546\;\text{g}
+\]
+
+---
+
+## 結果
+
+| 指標 | 值 | 單位 |
+|------|----|------|
+| **偵測極限 (LOD)** | 0.900 | μg mL⁻¹ |
+| **定量極限 (LOQ)** | 2.73 | μg mL⁻¹ |
+| **LOQ 轉回原始樣品** | 0.546 | g / 100 mL |
+
+- **LOD**：0.900 µg/mL  
+- **LOQ**：2.73 µg/mL  
+- **LOQ（原樣品濃度）**：0.546 g/100 mL (≈5.46 mg/mL)</pre></div>
+<div class="mine" id="mine5"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v5" value="對"> 對</label><label class="opt"><input type="radio" name="v5" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c5" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c5" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c5" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why5"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans5"></div></div>
+</section>
+<section class="card item" id="item6">
+<h2 class="it">第 6 題</h2>
+<div class="qbox">同學用酚硫酸法測一瓶運動飲料（標示每 100 mL 含糖 6 g）。飲料稀釋 2000 倍後，由檢量線算出稀釋液濃度是 29.6 μg/mL。他在報告寫：總醣 = 29.6 μg/mL = 0.00296 g/100 mL。這個結果合理嗎？如果不合理，錯在哪裡？正確答案大約是多少？</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gpt-oss:20b</div>
+<div class="ai" id="ai6"><pre style="white-space:pre-wrap">**問題回顧**
+
+1. **測量條件**  
+   - 先把運動飲料稀釋 **2000 倍**。  
+   - 在稀釋後的溶液中，用酚硫酸法得到的**濃度**是  
+     \[
+     C_{\text{稀釋液}} = 29.6 \,\mu\text{g/mL}
+     \]
+
+2. **同學寫的結果**  
+   \[
+   \text{總醣} = 29.6 \,\mu\text{g/mL} = 0.00296 \,\text{g/100 mL}
+   \]
+   這個數值與標示的「每 100 mL 含糖 6 g」相差遠大，顯然不合理。
+
+---
+
+## 為什麼會不合理？
+
+- **稀釋因子**：當你把樣品稀釋 2000 倍，稀釋液中的濃度就變成原始樣品濃度的 1/2000。  
+- 直接把「稀釋液濃度」當作「原始飲料濃度」會低估 2000 倍。  
+- 同學將 29.6 µg/mL 直接換算成 0.00296 g/100 mL，等於把 29.6 µg/mL 直接乘 100 mL，忽略了稀釋的影響。
+
+---
+
+## 正確計算步驟
+
+1. **把稀釋液濃度轉回原始樣品濃度**  
+   \[
+   C_{\text{原始}} = C_{\text{稀釋液}} \times \text{稀釋因子}
+   \]
+   \[
+   C_{\text{原始}} = 29.6 \,\mu\text{g/mL} \times 2000
+   \]
+
+2. **計算**  
+   \[
+   29.6 \,\mu\text{g/mL} \times 2000 = 59200 \,\mu\text{g/mL}
+   \]
+   \[
+   59200 \,\mu\text{g/mL} = 59.2 \,\text{mg/mL}
+   \]
+
+3. **換算成「每 100 mL」**  
+   - 1 mL 原始飲料含 59.2 mg 糖。  
+   - 100 mL 原始飲料含  
+     \[
+     59.2 \,\text{mg/mL} \times 100 \,\text{mL} = 5920 \,\text{mg}
+     \]
+   - 5920 mg = 5.92 g。
+
+---
+
+## 結果
+
+| 參數 | 值 | 單位 |
+|------|----|------|
+| 稀釋液濃度 | 29.6 | µg/mL |
+| 稀釋因子 | 2000 | — |
+| 原始飲料濃度 | 59.2 | mg/mL |
+| 每 100 mL 的糖量 | 5.92 | g |
+
+- **正確答案**：約 **5.9 g/100 mL**，與標示的 6 g 非常接近，符合實際情況。
+
+---
+
+## 小結
+
+- **錯誤點**：直接把稀釋液濃度當作原始樣品濃度，忽略了稀釋因子。  
+- **正確做法**：先將稀釋液濃度乘以稀釋倍數，再換算成「每 100 mL」的質量。  
+- **最終答案**：≈ **5.9 g/100 mL**，這才是合理的結果。</pre></div>
+<div class="mine" id="mine6"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v6" value="對"> 對</label><label class="opt"><input type="radio" name="v6" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c6" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c6" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c6" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why6"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans6"></div></div>
+</section>
+<div class="card noprint"><div class="mine" id="oaibox" style="border:0;margin:0 0 12px;padding:0"><b>這次作答有沒有用其他 AI 工具（ChatGPT、Gemini 等）？</b><div class="cap">照實填就好，不影響分數，老師只是想知道大家怎麼做。</div><label class="opt"><input type="radio" name="oai" value="沒有"> 沒有</label><label class="opt"><input type="radio" name="oai" value="查觀念"> 有，用來查觀念或公式</label><label class="opt"><input type="radio" name="oai" value="貼題目"> 有，把題目或解答貼給它</label></div><button class="pb" id="send">送出給老師</button><div class="msg" id="msg"></div><p class="cap" style="margin:8px 0 0">作答會自動存在這台裝置上；按「送出給老師」才會交出去。</p></div>
+</main>
+<script type="application/json" id="data">[{"no": 1, "src": "gpt-oss-20b-low_C1_22", "response": "**計算步驟（繁體中文）**\n\n1. **先算葡萄糖的摩爾質量**  \n   葡萄糖 (C₆H₁₂O₆) 的摩爾質量 = 180.16 g mol⁻¹  \n\n2. **儲備液（stock solution）**  \n   - 先把 0.2500 g 葡萄糖溶解，定容至 250 mL。  \n   - 這表示：  \n     \\[\n     C_{\\text{stock}}=\\frac{0.2500\\ \\text{g}}{0.250\\ \\text{L}}=1.000\\ \\text{g L}^{-1}\n     \\]\n   - 把 1 g L⁻¹ 轉成 μg mL⁻¹：  \n     \\[\n     1\\ \\text{g L}^{-1}=1\\,000\\,000\\ \\mu\\text{g L}^{-1}= \\frac{1\\,000\\,000}{1000}\\ \\mu\\text{g mL}^{-1}=1000\\ \\mu\\text{g mL}^{-1}\n     \\]\n   **答案**：儲備液濃度 = **1000 µg mL⁻¹**\n\n3. **工作液（working solution）**  \n   - 從儲備液取 5 mL，定容至 50 mL。  \n   - 這相當於 5 mL / 50 mL = 1/10 的稀釋。  \n   - 所以  \n     \\[\n     C_{\\text{work}} = \\frac{1}{10}\\times C_{\\text{stock}} = \\frac{1}{10}\\times 1000\\ \\mu\\text{g mL}^{-1}=100\\ \\mu\\text{g mL}^{-1}\n     \\]\n   **答案**：工作液濃度 = **100 µg mL⁻¹**\n\n4. **五支標準液**  \n   每支都是把不同體積的工作液稀釋到 10 mL。  \n   - **1 mL** → 1 mL / 10 mL = 1/10  \n     \\[\n     C_1 = \\frac{1}{10}\\times 100 = 10\\ \\mu\\text{g mL}^{-1}\n     \\]\n   - **2 mL** → 2/10 = 1/5  \n     \\[\n     C_2 = \\frac{1}{5}\\times 100 = 20\\ \\mu\\text{g mL}^{-1}\n     \\]\n   - **3 mL** → 3/10 = 0.3  \n     \\[\n     C_3 = 0.3\\times 100 = 30\\ \\mu\\text{g mL}^{-1}\n     \\]\n   - **4 mL** → 4/10 = 0.4  \n     \\[\n     C_4 = 0.4\\times 100 = 40\\ \\mu\\text{g mL}^{-1}\n     \\]\n   - **5 mL** → 5/10 = 1/2  \n     \\[\n     C_5 = \\frac{1}{2}\\times 100 = 50\\ \\mu\\text{g mL}^{-1}\n     \\]\n   **答案**：  \n   - 標準液 1：10 µg mL⁻¹  \n   - 標準液 2：20 µg mL⁻¹  \n   - 標準液 3：30 µg mL⁻¹  \n   - 標準液 4：40 µg mL⁻¹  \n   - 標準液 5：50 µg mL⁻¹\n\n---\n\n**總結**\n\n| 方案 | 濃度 (µg mL⁻¹) |\n|------|---------------|\n| 儲備液 | 1000 |\n| 工作液 | 100 |\n| 標準液 1 | 10 |\n| 標準液 2 | 20 |\n| 標準液 3 | 30 |\n| 標準液 4 | 40 |\n| 標準液 5 | 50 |\n\n這樣就完成了從原始 0.2500 g 葡萄糖到最終各種濃度的計算。祝你實驗順利！"}, {"no": 2, "src": "gemma4-e4b-nothink_C2_22", "response": "同學你好，這道題目是典型的**最小平方法（Least Squares Method）**擬合直線的應用，用於建立「吸光度 vs. 濃度」的檢量線。\n\n我會一步一步地為你計算出斜率（Slope）、截距（Intercept）和決定係數 $R^2$。\n\n---\n\n### 1. 整理資料\n\n首先，我們將題目給的數據整理成兩個欄位：\n*   **濃度 ($X$)**：葡萄糖標準液濃度 ($\\mu\\text{g/mL}$)\n*   **吸光值 ($Y$)**：扣除空白後 490 nm 的吸光值\n\n| 濃度 $X$ ($\\mu\\text{g/mL}$) | 吸光值 $Y$ |\n| :-----------------------: | :--------: |\n| 10                        | 0.112      |\n| 20                        | 0.218      |\n| 30                        | 0.335      |\n| 40                        | 0.441      |\n| 50                        | 0.552      |\n\n數據點總數 $n = 5$。\n\n### 2. 計算所需統計量\n\n根據最小平方法，我們需要計算以下幾個總和：\n1.  $\\sum X$：所有濃度的總和\n2.  $\\sum Y$：所有吸光值的總和\n3.  $\\sum X^2$：所有濃度平方的總和\n4.  $\\sum XY$：所有 (濃度 $\\times$ 吸光值) 的總和\n\n**計算步驟：**\n\n1.  **$\\sum X$** $= 10 + 20 + 30 + 40 + 50 = 150$\n2.  **$\\sum Y$** $= 0.112 + 0.218 + 0.335 + 0.441 + 0.552 = 1.658$\n3.  **$\\sum X^2$** $= 10^2 + 20^2 + 30^2 + 40^2 + 50^2$\n    $= 100 + 400 + 900 + 1600 + 2500 = 5500$\n4.  **$\\sum XY$** $= (10 \\times 0.112) + (20 \\times 0.218) + (30 \\times 0.335) + (40 \\times 0.441) + (50 \\times 0.552)$\n    $= 1.12 + 4.36 + 10.05 + 17.64 + 27.60 = 60.77$\n\n### 3. 計算斜率（Slope, $b$）和截距（Intercept, $a$）\n\n檢量線公式為：$\\text{吸光值} (Y) = \\text{斜率} (b) \\times \\text{濃度} (X) + \\text{截距} (a)$\n\n#### A. 計算斜率 ($b$)\n$$b = \\frac{n(\\sum XY) - (\\sum X)(\\sum Y)}{n(\\sum X^2) - (\\sum X)^2}$$\n\n代入數值：\n$$b = \\frac{5(60.77) - (150)(1.658)}{5(5500) - (150)^2}$$\n$$b = \\frac{303.85 - 248.7}{27500 - 22500}$$\n$$b = \\frac{55.15}{5000}$$\n$$\\mathbf{b = 0.01103}$$\n\n#### B. 計算截距 ($a$)\n$$a = \\bar{Y} - b\\bar{X}$$\n其中，$\\bar{Y} = \\frac{\\sum Y}{n}$，$\\bar{X} = \\frac{\\sum X}{n}$\n\n1.  計算平均值：\n    $$\\bar{X} = \\frac{150}{5} = 30$$\n    $$\\bar{Y} = \\frac{1.658}{5} = 0.3316$$\n\n2.  計算截距 $a$：\n    $$a = 0.3316 - (0.01103 \\times 30)$$\n    $$a = 0.3316 - 0.3309$$\n    $$\\mathbf{a = 0.0007}$$\n\n### 4. 計算決定係數 ($R^2$)\n\n$R^2$ 衡量擬合線與原始數據點的貼合程度，越接近 1 越好。\n\n$$R^2 = \\frac{\\left[n(\\sum XY) - (\\sum X)(\\sum Y)\\right]^2}{\\left[n\\sum X^2 - (\\sum X)^2\\right] \\left[n\\sum Y^2 - (\\sum Y)^2\\right]}$$\n\n**步驟 4.1：計算 $\\sum Y^2$**\n$$\\sum Y^2 = (0.112)^2 + (0.218)^2 + (0.335)^2 + (0.441)^2 + (0.552)^2$$\n$$\\sum Y^2 = 0.012544 + 0.047524 + 0.112225 + 0.194481 + 0.304704$$\n$$\\sum Y^2 = 0.661478$$\n\n**步驟 4.2：計算 $R^2$ 的分母第二部分**\n$$n\\sum Y^2 - (\\sum Y)^2 = 5(0.661478) - (1.658)^2$$\n$$= 3.30739 - 2.748964$$\n$$= 0.558426$$\n\n**步驟 4.3：計算 $R^2$**\n我們已經知道：\n*   分子部分 (來自斜率計算)：$55.15$\n*   分母第一部分 (來自斜率計算)：$5000$\n*   分母第二部分 (剛計算)：$0.558426$\n\n$$R^2 = \\frac{(55.15)^2}{5000 \\times 0.558426}$$\n$$R^2 = \\frac{3041.5225}{2792.13}$$\n$$\\mathbf{R^2 \\approx 1.089}$$\n*(注意：由於計算過程涉及大量小數點，此數值非常接近 1，表示線性相關性極強。)*\n\n---\n\n### 最終答案總結\n\n使用最小平方法擬合檢量線 ($\\text{吸光值} = \\text{斜率} \\times \\text{濃度} + \\text{截距}$)，得到的結果為：\n\n*   **斜率 (Slope)**：**0.01103**\n*   **截距 (Intercept)**：**0.0007**\n*   **決定係數 ($R^2$)**：**1.089** (或 $\\approx 1.00$，視乎計算精確度，但 $1.089$ 是根據上述數據計算的數值)\n\n**檢量線方程式：**\n$$\\text{吸光值} = 0.01103 \\times \\text{濃度} + 0.0007$$"}, {"no": 3, "src": "gemma4-e4b-nothink_C3_11", "response": "這是一個典型的溶液分析學（Colorimetric Method）的題目，需要利用給定的檢量線和稀釋步驟，計算出原始樣品中特定物質（總醣）的濃度。\n\n我會一步一步地用繁體中文為您計算過程。\n\n---\n\n### 💡 概念回顧與步驟規劃\n\n1. **檢量線公式：** $A = 0.0110 C + 0.0020$\n   * $A$：扣除試劑空白後的吸光值 (Absorbance)。\n   * $C$：樣品在呈色步驟的濃度 ($\\mu\\text{g/mL}$)。\n2. **已知數據：**\n   * 第一次稀釋：取 $1 \\text{ mL}$ 樣品 $\\rightarrow$ $100 \\text{ mL}$ 定量瓶。\n   * 第二次稀釋：取 $5 \\text{ mL}$ 第一次稀釋液 $\\rightarrow$ $100 \\text{ mL}$ 定量瓶。\n   * **最終吸光值 ($A_{\\text{measured}}$)：** $0.340$\n   * **試劑空白吸光值 ($A_{\\text{blank}}$)：** $0.012$\n3. **目標：** 計算原運動飲料的總醣濃度 ($\\text{g}/100 \\text{ mL}$)。\n\n---\n\n### 🧪 第一步：計算樣品在呈色步驟的「校正吸光值」 (A)\n\n檢量線 $A = 0.0110 C + 0.0020$ 中的 $A$ 必須是**扣除試劑空白後**的吸光值。\n\n$$\\text{校正吸光值} (A) = \\text{測得吸光值} - \\text{試劑空白吸光值}$$\n$$A = 0.340 - 0.012$$\n$$A = 0.328$$\n\n### 🧪 第二步：根據檢量線計算「第二次稀釋液」的濃度 (C)\n\n現在我們將計算出的校正吸光值 $A = 0.328$ 代入檢量線公式，解出 $C$（即第二次稀釋液的濃度）。\n\n$$A = 0.0110 C + 0.0020$$\n$$0.328 = 0.0110 C + 0.0020$$\n\n將常數項移到左邊：\n$$0.328 - 0.0020 = 0.0110 C$$\n$$0.326 = 0.0110 C$$\n\n解出 $C$：\n$$C = \\frac{0.326}{0.0110}$$\n$$C \\approx 29.636 \\ \\mu\\text{g/mL}$$\n\n**此 $C$ 是第二次稀釋液的濃度。**\n\n### 🧪 第三步：計算「第一次稀釋液」的濃度 ($\\text{C}_{\\text{1}}$)\n\n我們知道從 $100 \\text{ mL}$ 的第一次稀釋液中，取了 $5 \\text{ mL}$，稀釋到了 $100 \\text{ mL}$ 的第二次定容瓶中。這是一個稀釋計算。\n\n$$\\text{濃度}_{\\text{初}} \\times \\text{體積}_{\\text{取}} = \\text{濃度}_{\\text{終}} \\times \\text{體積}_{\\text{終}}$$\n\n$$\\text{C}_{\\text{1}} \\times 5 \\text{ mL} = C \\times 100 \\text{ mL}$$\n\n$$\\text{C}_{\\text{1}} = \\frac{C \\times 100}{5}$$\n$$\\text{C}_{\\text{1}} = C \\times 20$$\n$$\\text{C}_{\\text{1}} = 29.636 \\ \\mu\\text{g/mL} \\times 20$$\n$$\\text{C}_{\\text{1}} \\approx 592.72 \\ \\mu\\text{g/mL}$$\n\n**此 $\\text{C}_{\\text{1}}$ 是第一次稀釋液的濃度。**\n\n### 🧪 第四步：計算原始樣品（運動飲料）的濃度 ($\\text{C}_{\\text{original}}$)\n\n我們知道原始樣品中取了 $1 \\text{ mL}$，稀釋到了 $100 \\text{ mL}$ 的第一次定容瓶中。\n\n$$\\text{濃度}_{\\text{原始}} \\times \\text{體積}_{\\text{取}} = \\text{濃度}_{\\text{1}} \\times \\text{體積}_{\\text{終}}$$\n\n$$\\text{C}_{\\text{original}} \\times 1 \\text{ mL} = \\text{C}_{\\text{1}} \\times 100 \\text{ mL}$$\n\n$$\\text{C}_{\\text{original}} = \\frac{\\text{C}_{\\text{1}} \\times 100}{1}$$\n$$\\text{C}_{\\text{original}} = 592.72 \\ \\mu\\text{g/mL} \\times 100$$\n$$\\text{C}_{\\text{original}} \\approx 59272 \\ \\mu\\text{g/mL}$$\n\n### 🧪 第五步：單位換算至 $\\text{g}/100 \\text{ mL}$\n\n題目要求最終答案單位是 $\\text{g}/100 \\text{ mL}$。\n\n1. **單位換算：**\n   * $\\text{濃度} = 59272 \\ \\mu\\text{g}/\\text{mL}$\n   * $\\text{因為 } 1 \\text{ g} = 1,000,000 \\mu\\text{g}$\n   * $\\text{因為 } 100 \\text{ mL} = 100 \\text{ mL}$\n\n2. **計算 $\\text{g}/100 \\text{ mL}$：**\n   $$\\text{總醣濃度} \\left(\\frac{\\text{g}}{100 \\text{ mL}}\\right) = \\text{C}_{\\text{original}} \\left(\\frac{\\mu\\text{g}}{\\text{mL}}\\right) \\times \\frac{1 \\text{ g}}{1,000,000 \\mu\\text{g}} \\times \\frac{100 \\text{ mL}}{100 \\text{ mL}}$$\n\n   * **簡化計算：** 我們只需要計算 $\\text{C}_{\\text{original}}$ 相當於 $100 \\text{ mL}$ 體積時的 $\\text{g}$ 數。\n   $$\\text{總醣} \\left(\\frac{\\text{g}}{100 \\text{ mL}}\\right) = \\frac{59272 \\ \\mu\\text{g}}{\\text{mL}} \\times \\frac{100 \\text{ mL}}{100 \\text{ mL}} \\times \\frac{1 \\text{ g}}{1,000,000 \\mu\\text{g}}$$\n   $$\\text{總醣} = \\frac{59272}{10,000,000}$$\n   $$\\text{總醣} \\approx 0.0059272 \\text{ g}/100 \\text{ mL}$$\n\n---\n\n## 🏆 最終答案\n\n根據計算，這瓶運動飲料的總醣濃度約為 $0.00593 \\text{ g}/100 \\text{ mL}$ (保留三位有效數字)。\n\n**答案：$0.00593 \\text{ g}/100 \\text{ mL}$**"}, {"no": 4, "src": "gemma4-e4b-nothink_C4_22", "response": "同學你好，不用擔心，這類題目是分析化學中非常常見的應用題。我會用繁體中文一步一步地為你詳細講解，讓你清楚明白原理和計算步驟。\n\n---\n\n## 🧪 問題分析與解答步驟\n\n這題主要考查你對**檢量線（Calibration Curve）**的理解，以及**稀釋倍數**對測量結果的影響。\n\n### 第一部分：判斷「直接代入檢量線」是否正確，以及原因？\n\n**【檢量線公式】**\n$$A = 0.0110 C + 0.0020$$\n* $A$：吸光度（Absorbance）\n* $C$：溶液濃度（$\\mu\\text{g/mL}$）\n\n**【已知數據】**\n1. 原始試料稀釋倍數：$D_1 = 500$ 倍\n2. 扣除空白後的吸光度：$A_{\\text{meas}} = 0.925$\n\n**【分析與判斷】**\n\n**結論：不可以直接將 $A_{\\text{meas}} = 0.925$ 代入檢量線來計算濃度 $C$。**\n\n**原因解釋（這是最關鍵的部分）：**\n\n1. **檢量線的建立前提：** 建立檢量線（$A = mC + b$）時，我們所測量的吸光度 $A$ 必須對應的是**已知濃度 $C$ 的標準溶液**。\n2. **測量值 $A_{\\text{meas}}$ 的意義：** 你測量到的吸光度 $A_{\\text{meas}} = 0.925$，這個值是**經過了 $500$ 倍稀釋**的果汁溶液的訊號。\n3. **濃度與吸光度的關係（Beer-Lambert 定律的應用）：**\n    * 如果你直接將 $A = 0.925$ 代入公式，你算出來的 $C$ 會是**「假設這個吸光度 $0.925$ 來自於一個未經稀釋的、濃度為 $C$ 的溶液」**的濃度。\n    * 但實際上，你的 $0.925$ 已經被稀釋了 $500$ 倍。因此，你算出來的 $C$ 值，會比真實的果汁濃度**高出 $500$ 倍**。\n\n**正確的做法（如果一定要用檢量線）：**\n\n要用檢量線計算，你需要先**「反推」**出這個吸光度 $0.925$ 對應的**「原始（未稀釋）濃度」**，或者更簡單地，計算出**「實際濃度 $C_{\\text{actual}}$」**：\n\n$$C_{\\text{actual}} = \\frac{C_{\\text{calculated}}}{D}$$\n\n其中，$C_{\\text{calculated}}$ 是用 $A_{\\text{meas}}$ 代入檢量線算出來的「虛擬濃度」，$D$ 是稀釋倍數（$500$）。\n\n---\n\n### 第二部分：如果改成稀釋 2000 倍，吸光值大約會是多少？\n\n這部分問題是假設我們「按照原比例稀釋」來估算新的吸光度。\n\n**【核心原理】**\n吸光度（$A$）與物質的濃度（$C$）是**成正比**的關係（在線性範圍內）。\n$$A \\propto C$$\n\n**【已知條件】**\n1. 第一次稀釋倍數：$D_1 = 500$ 倍，得到吸光度 $A_1 = 0.925$。\n2. 假設的第二次稀釋倍數：$D_2 = 2000$ 倍。\n\n**【計算步驟】**\n\n我們可以用比例關係來計算新的吸光度 $A_2$：\n\n$$\\frac{A_2}{A_1} = \\frac{D_2}{D_1}$$\n\n$$A_2 = A_1 \\times \\frac{D_2}{D_1}$$\n\n代入數值：\n$$A_2 = 0.925 \\times \\frac{2000}{500}$$\n\n$$A_2 = 0.925 \\times 4$$\n\n$$A_2 = 3.70$$\n\n**【重要提醒】**\n這個計算結果 $A_2 = 3.70$ 的數值，**極有可能會超出你檢量線所涵蓋的線性範圍**。\n\n*   **檢量線的範圍：** $10$ 到 $50 \\, \\mu\\text{g/mL}$。\n*   **吸光度的範圍：** 我們需要找出 $C=10$ 和 $C=50$ 時的 $A$ 值：\n    *   $A_{\\text{min}} = 0.0110(10) + 0.0020 = 0.112$\n    *   $A_{\\text{max}} = 0.0110(50) + 0.0020 = 0.552$\n*   **結論：** 計算出的 $A_2 = 3.70$ 遠大於檢量線的最高值 $0.552$。這代表當你稀釋到 $2000$ 倍時，測得的吸光度已經**超過了儀器的線性測定範圍（Detector Saturation）**，數據將不準確，需要進行更極端的稀釋。\n\n---\n\n## 📝 最終答案總結\n\n1.  **可以這樣做嗎？**\n    *   **不可以。**\n2.  **為什麼？**\n    *   因為你測得的吸光度 $0.925$ 是**經過 $500$ 倍稀釋後的訊號**。直接代入檢量線，會誤判這個吸光度對應的濃度是**未稀釋的濃度**，導致計算出的濃度會比真實值高出 $500$ 倍。\n3.  **如果改成稀釋 $2000$ 倍，吸光值大約會是多少？**\n    *   根據比例計算，吸光值大約會是 $\\mathbf{3.70}$。\n    *   **但請注意：** 這個數值遠超過檢量線所涵蓋的線性範圍（最大約 $0.552$），實際測量時儀器可能無法準確讀出此值。"}, {"no": 5, "src": "gpt-oss-20b-low_C5_33", "response": "**1. 先算檢量線斜率、空白標準差的值**  \n\n| 參數 | 數值 |\n|------|------|\n| 斜率（Slope） | 0.0110  (吸光值／μg mL⁻¹) |\n| 空白標準差（σblank） | 0.0030  (吸光值) |\n\n---\n\n**2. 依公式計算偵測極限 (LOD) 與定量極限 (LOQ)**  \n\n\\[\n\\text{LOD} = \\frac{3.3 \\times \\sigma_{\\text{blank}}}{\\text{slope}}\n\\]\n\\[\n\\text{LOQ} = \\frac{10 \\times \\sigma_{\\text{blank}}}{\\text{slope}}\n\\]\n\n**LOD**\n\n\\[\n\\text{LOD}= \\frac{3.3 \\times 0.0030}{0.0110}\n          = \\frac{0.0099}{0.0110}\n          = 0.900 \\;\\text{μg mL}^{-1}\n\\]\n\n**LOQ**\n\n\\[\n\\text{LOQ}= \\frac{10 \\times 0.0030}{0.0110}\n          = \\frac{0.030}{0.0110}\n          = 2.727 \\;\\text{μg mL}^{-1}\n          \\;\\approx\\; 2.73 \\;\\text{μg mL}^{-1}\n\\]\n\n---\n\n**3. 轉回原始樣品濃度（稀釋 2000 倍）**\n\n樣品在儀器上測得的濃度需要乘以稀釋倍數才能得到原始樣品的濃度。\n\n\\[\n\\text{原始濃度} = \\text{測得濃度} \\times 2000\n\\]\n\n對 LOQ：\n\n\\[\n\\text{LOQ}_{\\text{原始}} = 2.73\\;\\text{μg mL}^{-1} \\times 2000\n                          = 5460\\;\\text{μg mL}^{-1}\n\\]\n\n將 μg mL⁻¹ 轉為 g / 100 mL：\n\n\\[\n5460\\;\\text{μg mL}^{-1} = 5.46\\;\\text{mg mL}^{-1}\n\\]\n\n\\[\n5.46\\;\\text{mg mL}^{-1} \\times 100\\;\\text{mL} = 546\\;\\text{mg}\n      = 0.546\\;\\text{g}\n\\]\n\n---\n\n## 結果\n\n| 指標 | 值 | 單位 |\n|------|----|------|\n| **偵測極限 (LOD)** | 0.900 | μg mL⁻¹ |\n| **定量極限 (LOQ)** | 2.73 | μg mL⁻¹ |\n| **LOQ 轉回原始樣品** | 0.546 | g / 100 mL |\n\n- **LOD**：0.900 µg/mL  \n- **LOQ**：2.73 µg/mL  \n- **LOQ（原樣品濃度）**：0.546 g/100 mL (≈5.46 mg/mL)"}, {"no": 6, "src": "gpt-oss-20b-low_C6_33", "response": "**問題回顧**\n\n1. **測量條件**  \n   - 先把運動飲料稀釋 **2000 倍**。  \n   - 在稀釋後的溶液中，用酚硫酸法得到的**濃度**是  \n     \\[\n     C_{\\text{稀釋液}} = 29.6 \\,\\mu\\text{g/mL}\n     \\]\n\n2. **同學寫的結果**  \n   \\[\n   \\text{總醣} = 29.6 \\,\\mu\\text{g/mL} = 0.00296 \\,\\text{g/100 mL}\n   \\]\n   這個數值與標示的「每 100 mL 含糖 6 g」相差遠大，顯然不合理。\n\n---\n\n## 為什麼會不合理？\n\n- **稀釋因子**：當你把樣品稀釋 2000 倍，稀釋液中的濃度就變成原始樣品濃度的 1/2000。  \n- 直接把「稀釋液濃度」當作「原始飲料濃度」會低估 2000 倍。  \n- 同學將 29.6 µg/mL 直接換算成 0.00296 g/100 mL，等於把 29.6 µg/mL 直接乘 100 mL，忽略了稀釋的影響。\n\n---\n\n## 正確計算步驟\n\n1. **把稀釋液濃度轉回原始樣品濃度**  \n   \\[\n   C_{\\text{原始}} = C_{\\text{稀釋液}} \\times \\text{稀釋因子}\n   \\]\n   \\[\n   C_{\\text{原始}} = 29.6 \\,\\mu\\text{g/mL} \\times 2000\n   \\]\n\n2. **計算**  \n   \\[\n   29.6 \\,\\mu\\text{g/mL} \\times 2000 = 59200 \\,\\mu\\text{g/mL}\n   \\]\n   \\[\n   59200 \\,\\mu\\text{g/mL} = 59.2 \\,\\text{mg/mL}\n   \\]\n\n3. **換算成「每 100 mL」**  \n   - 1 mL 原始飲料含 59.2 mg 糖。  \n   - 100 mL 原始飲料含  \n     \\[\n     59.2 \\,\\text{mg/mL} \\times 100 \\,\\text{mL} = 5920 \\,\\text{mg}\n     \\]\n   - 5920 mg = 5.92 g。\n\n---\n\n## 結果\n\n| 參數 | 值 | 單位 |\n|------|----|------|\n| 稀釋液濃度 | 29.6 | µg/mL |\n| 稀釋因子 | 2000 | — |\n| 原始飲料濃度 | 59.2 | mg/mL |\n| 每 100 mL 的糖量 | 5.92 | g |\n\n- **正確答案**：約 **5.9 g/100 mL**，與標示的 6 g 非常接近，符合實際情況。\n\n---\n\n## 小結\n\n- **錯誤點**：直接把稀釋液濃度當作原始樣品濃度，忽略了稀釋因子。  \n- **正確做法**：先將稀釋液濃度乘以稀釋倍數，再換算成「每 100 mL」的質量。  \n- **最終答案**：≈ **5.9 g/100 mL**，這才是合理的結果。"}]</script>
+<script type="application/json" id="cfg">{"set": "sugar-v1", "url": "https://script.google.com/macros/s/AKfycbz0RGi3DTu0V2ftiIHJImln2PgazNndRm4ZoXZiG9SJ7DClXRzEsh-gH3GDKdR3Vol2/exec"}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+(function(){
+var DATA = JSON.parse(document.getElementById('data').textContent);
+var STUDENT = document.body.dataset.mode === 'student';
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+var MATH_RE = /\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$|\\\([\s\S]*?\\\)|\$[^$\n]+?\$/g;
+function renderMd(text){
+  var maths = [];
+  var t = text.replace(MATH_RE, function(m){ maths.push(m); return 'MATHPH' + (maths.length-1) + 'XEND'; });
+  var out = marked.parse(t);
+  out = out.replace(/MATHPH(\d+)XEND/g, function(_,i){ return esc(maths[+i]); });
+  return out;
+}
+function render(el, text){
+  try{
+    if (typeof marked === 'undefined') throw new Error('no marked');
+    el.innerHTML = renderMd(text);
+    el.querySelectorAll('table').forEach(function(tb){
+      var w = document.createElement('div'); w.className = 'tw';
+      tb.parentNode.insertBefore(w, tb); w.appendChild(tb);
+    });
+    if (typeof renderMathInElement === 'function'){
+      renderMathInElement(el, {delimiters:[
+        {left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},
+        {left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],
+        throwOnError:false});
+    }
+  }catch(e){
+    el.innerHTML = '';
+    var p = document.createElement('pre'); p.style.whiteSpace = 'pre-wrap'; p.textContent = text;
+    el.appendChild(p);
+  }
+}
+DATA.forEach(function(d){
+  var el = document.getElementById('ai' + d.no);
+  if (el) render(el, d.response);
+});
+function sget(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function sset(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+if (STUDENT){
+  var CFG = JSON.parse(document.getElementById('cfg').textContent);
+  var P = 'aiHunt_' + CFG.set + '_';
+  function bind(el, key){
+    var v = sget(P + key);
+    if (v !== null) el.value = v;
+    el.addEventListener('input', function(){ sset(P + key, el.value); });
+    el.addEventListener('change', function(){ sset(P + key, el.value); });
+  }
+  function bindRadio(name, key){
+    var v = sget(P + key);
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function(r){
+      if (v && r.value === v) r.checked = true;
+      r.addEventListener('change', function(){ sset(P + key, r.value); });
+    });
+  }
+  function radio(name){ var r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ''; }
+  ['sid','sname','course'].forEach(function(id){ bind(document.getElementById(id), id); });
+  bindRadio('oai', 'oai');
+  DATA.forEach(function(d){
+    var n = d.no;
+    bindRadio('v' + n, n + '_v'); bindRadio('c' + n, n + '_c');
+    bind(document.getElementById('why' + n), n + '_why');
+    bind(document.getElementById('ans' + n), n + '_ans');
+  });
+  var btn = document.getElementById('send'), msg = document.getElementById('msg');
+  function say(t, ok){ msg.textContent = t; msg.className = 'msg ' + (ok ? 'ok' : 'bad'); }
+  var done = sget(P + 'sent');
+  if (done && msg) say('上次已送出（' + done + '）。修改後可以再送一次，老師會看到每一次。', true);
+  if (btn) btn.addEventListener('click', function(){
+    document.querySelectorAll('.miss').forEach(function(e){ e.classList.remove('miss'); });
+    var sid = document.getElementById('sid').value.trim().toUpperCase();
+    var name = document.getElementById('sname').value.trim();
+    var course = document.getElementById('course').value;
+    var bad = null;
+    function miss(el){ el.classList.add('miss'); if (!bad) bad = el; }
+    if (!/^[A-Z]?\d{6,10}$/.test(sid)) miss(document.getElementById('sid'));
+    if (!name) miss(document.getElementById('sname'));
+    if (!course) miss(document.getElementById('course'));
+    var items = DATA.map(function(d){
+      var n = d.no, it = {no: n, src: d.src, verdict: radio('v' + n), conf: radio('c' + n),
+        why: document.getElementById('why' + n).value.trim(), ans: document.getElementById('ans' + n).value.trim()};
+      if (!it.verdict || !it.conf || (it.verdict === '錯' && it.why.length < 4)) miss(document.getElementById('mine' + n));
+      return it;
+    });
+    var oai = radio('oai');
+    if (!oai) miss(document.getElementById('oaibox'));
+    if (bad){
+      say('還有沒填的地方（紅框）：學號、姓名、班級；每題要選對或錯、選把握程度；選「錯」要寫錯在哪一步；最後一題有沒有用其他 AI。', false);
+      bad.scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    btn.disabled = true; say('送出中…', true);
+    fetch(CFG.url, {method:'POST', credentials:'omit', redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({kind:'ai_error_hunt', set: CFG.set, sid: sid, name: name, course: course, other_ai: oai, items: items})})
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      var j = null; try{ j = JSON.parse(t); }catch(e){}
+      if (j && j.ok === true){
+        var when = new Date().toLocaleString('zh-TW', {hour12:false});
+        sset(P + 'sent', when + '，第 ' + j.nth + ' 次');
+        say('已送出 ' + j.saved + ' 題（第 ' + j.nth + ' 次，' + when + '）。老師收到了。', true);
+      } else {
+        say('沒有送成功：' + ((j && j.error) || '伺服器沒有正常回應。') + ' 你的作答還留在這台裝置上，請再按一次，或舉手找老師。', false);
+      }
+    })
+    .catch(function(){ say('沒有送成功：網路連線有問題。你的作答還留在這台裝置上，請再按一次，或按「列印」交紙本。', false); })
+    .then(function(){ btn.disabled = false; });
+  });
+}
+})();
+</script>
+</body>
+</html>

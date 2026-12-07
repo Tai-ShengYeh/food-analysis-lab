@@ -110,6 +110,7 @@ const XL = {1:"EX01_volumetric_calibration.xlsx",2:"EX02_moisture_aw.xlsx",3:"EX
 const VID = {1:["https://youtu.be/nPiccdYaUg0", "約 2 分鐘"], 2:["https://youtu.be/ky97CfiKKWU", "約 1 分鐘"], 3:["https://youtu.be/aWerpvpFJ4E", "2 分鐘"], 4:["https://youtu.be/QDBgHWn-DMQ", "2 分鐘"], 5:["https://youtu.be/kQLy29ZE59w", "2 分半"], 6:["https://youtu.be/cahqlfnhYFs", "2 分多鐘"], 7:["https://youtu.be/aXm-Gml6toc", "3 分鐘"], 10:["https://youtu.be/54MmyCVqTmA", "約 4 分半"], 11:["labs/w11_preprocess_similarity/tour.html", "約 2 分 49 秒"]};
 // 互動實驗室（嵌在該週投影片內，也可另開）
 const LAB = {1:"labs/w01_volumetric/volumetric_lab.html", 2:"labs/w02_moisture/moisture_lab.html", 3:"labs/w03_ash_sodium/ash_sodium_lab.html", 4:"labs/w04_titration/titration_lab.html", 5:"labs/w05_kjeldahl/kjeldahl_lab.html", 6:"labs/w06_fat/fat_lab.html", 7:"labs/w07_sugar/sugar_lab.html", 10:"labs/w10_spectro_calib/spectro_calib_lab.html", 11:"labs/w11_preprocess_similarity/preprocess_lab.html"};
+const HUNT = {3:"labs/w03_ash_sodium/ai_error_hunt.html", 7:"labs/w07_sugar/ai_error_hunt.html"};
 // 儀器中文手冊
 // W16 bilingual PLS/NNLS modeling tour and numerical reporting lab.
 VID[16] = ["labs/w16_sweetener_model/tour.html", "約 4 分 43 秒"];
@@ -158,6 +159,7 @@ W.forEach(w => {
   if (deck) links.push(`<a class="main" href="${deck}">實驗投影片</a>`);
   if (VID[n]) links.push(`<a class="vd" href="${VID[n][0]}" target="_blank" rel="noopener">▶ 課前導覽影片（${VID[n][1]}）↗</a>`);
   if (LAB[n]) links.push(`<a class="lab" href="${LAB[n]}" target="_blank" rel="noopener">🧪 互動實驗室（六幕預測→觀察→解釋）↗</a>`);
+  if (HUNT[n]) links.push(`<a class="lab" href="${HUNT[n]}">🤖 AI 抓錯練習（作業）</a>`);
   if (MAN[n]) links.push(`<a href="${MAN[n][0]}">${MAN[n][1]}</a>`);
   if (XL[n]) links.push(`<a class="xl" href="excel/${XL[n]}" download>Excel 練習檔 ⬇</a>`);
   if (ORG[n]) links.push(`<a class="or" href="tools.html#${ORG[n]}">Orange 流程 ${ORG[n]}</a>`);
