@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 抓錯練習：水分與水活性</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--ink:#1e293b;--ink-2:#475569;--ink-3:#94a3b8;--line:#e2e8f0;--accent:#4f46e5;--accent-2:#db2777;--ok:#059669;--bad:#dc2626;--warn:#b45309;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC',sans-serif;font-size:17px;line-height:1.7}
+header{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:22px 16px 18px}
+header .w{max-width:820px;margin:0 auto}
+header h1{margin:0;font-size:1.5rem;font-weight:900}
+header p{margin:4px 0 0;opacity:.9;font-size:.92rem}
+main{max-width:820px;margin:0 auto;padding:18px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;overflow-wrap:anywhere}
+.check{background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--warn)}
+.check h2{margin:0 0 6px;font-size:1.1rem;color:var(--warn)}
+.check ul{margin:0;padding-left:1.3em}
+h2.it{font-size:1.25rem;margin:0 0 8px}
+.qbox{background:#eef2ff;border-radius:8px;padding:10px 14px;margin:8px 0;white-space:pre-wrap}
+.lab{font-weight:700;margin-top:14px}
+.cap{color:var(--ink-3);font-size:.85rem;margin-bottom:6px}
+.ai{border:1px dashed var(--line);border-radius:10px;padding:6px 14px;background:#fcfcfd;overflow-x:auto}
+.ai h1,.ai h2,.ai h3,.ai h4{font-size:1.05rem;margin:.8em 0 .3em}
+.ai p{margin:.5em 0}
+.ai blockquote{margin:.5em 0;padding-left:12px;border-left:3px solid var(--line);color:var(--ink-2)}
+.ai pre{white-space:pre-wrap}
+.tw{overflow-x:auto}
+.ai table{border-collapse:collapse;margin:8px 0}
+.ai th,.ai td{border:1px solid var(--line);padding:4px 10px;font-size:.95rem}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+.mine{border-top:1px dashed var(--line);margin-top:14px;padding-top:10px}
+.mine label.opt{margin-right:18px;cursor:pointer}
+.mine input[type=radio]{accent-color:var(--accent);margin-right:4px}
+textarea,input[type=text]{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;width:100%}
+textarea{min-height:90px}
+input[type=text]{margin-top:2px}
+textarea:focus,input:focus{outline:none;border-color:var(--accent)}
+.fld{margin-top:8px}.fld span{display:block;font-weight:700;font-size:.95rem}
+button.pb{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who .full{grid-column:1/-1}
+select{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;width:100%;background:#fff}
+.conf{margin-top:8px}
+.msg{margin-top:10px;font-weight:700}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.miss{outline:3px solid #fca5a5;outline-offset:2px}
+button.pb:disabled{opacity:.5;cursor:default}
+@media(max-width:520px){.who{grid-template-columns:1fr}}
+.badge{display:inline-block;padding:2px 12px;border-radius:999px;color:#fff;font-weight:700;font-size:.95rem}
+.badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}
+.tag{display:inline-block;background:#eef2ff;color:var(--accent);border-radius:6px;padding:0 8px;margin:0 4px 4px 0;font-size:.85rem}
+.keybox{background:#fffbeb;border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;margin-top:12px}
+.keybox ul{margin:4px 0;padding-left:1.3em}
+.src{color:var(--ink-3);font-size:.8rem;font-family:var(--mono)}
+.teach{color:var(--accent-2);font-weight:700}
+@media print{
+  body{background:#fff;font-size:11.5pt;line-height:1.55}
+  header{background:#fff;color:#000;padding:0 0 6px;border-bottom:1.5px solid #000}
+  .noprint,button{display:none!important}
+  .card{border:1px solid #999;border-radius:6px;box-shadow:none}
+  .item{break-inside:avoid-page}
+  .item .qbox,.item .lab,.item .cap{break-after:avoid}
+  textarea{border:1px solid #666;min-height:3.2cm;resize:none}
+  input[type=text]{border:0;border-bottom:1px solid #000;border-radius:0}
+  .ai{overflow:visible}
+  @page{size:A4;margin:14mm}
+}
+</style>
+</head>
+<body data-mode="student">
+<header><div class="w"><h1>AI 抓錯練習：水分與水活性</h1><p>找出「AI 同學」解答裡的錯誤</p></div></header>
+<main>
+<div class="card"><p style="margin:0">下面 5 份解答是「AI 同學」（在老師電腦上跑的小型開源模型）寫的，原文照登，文字和排版都沒改。有的對、有的錯。每題判斷：這份解答對不對？錯在哪一步？正確答案是多少？說不出錯在哪就不要只猜「錯」。題目是烘箱法水分（濕基、乾基）與水活性的判斷。</p><p class="noprint" style="margin:10px 0 0"><button class="pb" onclick="window.print()">列印</button></p></div>
+<div class="card"><div class="who"><div class="fld"><span>學號</span><input type="text" id="sid" autocomplete="off"></div><div class="fld"><span>姓名</span><input type="text" id="sname" autocomplete="off"></div><div class="fld full"><span>班級</span><select id="course"><option value="">請選班級</option><option>五專五甲 食品分析實驗二</option><option>四技 食品分析實驗</option><option>五專四 食品分析實驗一</option></select></div></div></div>
+<div class="card check"><h2>抓錯檢查清單</h2><ul><li>分母是樣品重，不是含鋁皿的重</li><li>濕基與乾基的分母不同</li><li>乾燥前後哪個減哪個</li><li>水活性和水分含量不是同一件事</li><li>每一步按計算機重算</li><li>有效數字與四捨五入</li><li>理由對不對，不只看結論</li></ul></div>
+<section class="card item" id="item1">
+<h2 class="it">第 1 題</h2>
+<div class="qbox">用 105 °C 烘箱測豆腐的水分。空鋁皿（已恆重）32.4518 g，鋁皿加豆腐 35.4630 g。烘 2 小時後鋁皿加樣品 32.9101 g，3 小時後 32.9063 g，4 小時後 32.9049 g。規定：連續兩次秤重相差 2 mg 以內才算恆重，並用最後一次的秤重計算。請問哪一次才算達到恆重？豆腐的水分是多少 %（濕基）？如果用乾基表示（水重 ÷ 乾物重 × 100）是多少 %？</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gpt-oss:20b</div>
+<div class="ai" id="ai1"><pre style="white-space:pre-wrap">**步驟 1：先把所有秤重數據寫成表格方便比較**
+
+| 時間 | 鋁皿+樣品重量 (g) |
+|------|---------------------|
+| 0 h  | 32.4518 |
+| 2 h  | 32.9101 |
+| 3 h  | 32.9063 |
+| 4 h  | 32.9049 |
+
+&gt; **規定**：連續兩次秤重相差 **2 mg 以內** 才算達到恆重，並以最後一次秤重作計算。
+
+**步驟 2：判斷何時達到恆重**
+
+計算相鄰兩次秤重的差值（以 mg 為單位）：
+
+| 兩次秤重 | 差值 (g) | 差值 (mg) |
+|----------|----------|-----------|
+| 2 h → 3 h | 32.9101 – 32.9063 = 0.0038 | **3.8 mg** |
+| 3 h → 4 h | 32.9063 – 32.9049 = 0.0014 | **1.4 mg** |
+
+- 2 h → 3 h 的差值 3.8 mg &gt; 2 mg → 未達恆重  
+- 3 h → 4 h 的差值 1.4 mg ≤ 2 mg → 達到恆重  
+
+&gt; **結論**：**在 4 小時時**才算達到恆重，並以 **32.9049 g** 為最終乾燥後的重量。
+
+---
+
+**步驟 3：計算豆腐的水分（濕基）**
+
+1. **初始樣品重量**（含水）  
+   \[
+   W_{\text{initial}} = 35.4630\ \text{g}
+   \]
+
+2. **乾燥後重量**（含乾物）  
+   \[
+   W_{\text{dry}} = 32.9049\ \text{g}
+   \]
+
+3. **水分重量**  
+   \[
+   W_{\text{water}} = W_{\text{initial}} - W_{\text{dry}}
+                      = 35.4630 - 32.9049
+                      = 2.5581\ \text{g}
+   \]
+
+4. **濕基水分百分比**  
+   \[
+   \%\text{Moisture}_{\text{wet}} =
+   \frac{W_{\text{water}}}{W_{\text{initial}}}\times 100
+   = \frac{2.5581}{35.4630}\times 100
+   \approx 7.22\%
+   \]
+
+---
+
+**步驟 4：計算乾基水分百分比**
+
+乾基水分百分比的定義是「水分重量 ÷ 乾物重量 × 100」。
+
+\[
+\%\text{Moisture}_{\text{dry}} =
+\frac{W_{\text{water}}}{W_{\text{dry}}}\times 100
+= \frac{2.5581}{32.9049}\times 100
+\approx 7.78\%
+\]
+
+---
+
+### 最終答案
+
+| 參數 | 值 |
+|------|----|
+| **達到恆重的時間** | 4 小時 |
+| **最終乾燥後重量** | 32.9049 g |
+| **濕基水分百分比** | **7.22 %** |
+| **乾基水分百分比** | **7.78 %** |
+
+這就是按照規定的秤重差值判斷恆重並計算豆腐水分的完整步驟與結果。祝實驗順利！</pre></div>
+<div class="mine" id="mine1"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v1" value="對"> 對</label><label class="opt"><input type="radio" name="v1" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c1" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c1" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c1" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why1"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans1"></div></div>
+</section>
+<section class="card item" id="item2">
+<h2 class="it">第 2 題</h2>
+<div class="qbox">測奶粉的水分：空鋁皿 25.1036 g，鋁皿加奶粉 27.1071 g，105 °C 烘到恆重後鋁皿加樣品 27.0244 g。請算奶粉的水分（濕基 %）和乾基水分（水重 ÷ 乾物重 × 100）。這罐奶粉標示每 100 g 含蛋白質 25.6 g（以含水的奶粉計），換算成乾基（每 100 g 乾物）是多少 g？</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gpt-oss:20b</div>
+<div class="ai" id="ai2"><pre style="white-space:pre-wrap">下面把每一步拆成最簡單的算式，方便你跟著算。
+
+---
+
+## 1. 先算「水分含量（濕基 %）」  
+
+| 量 | 公式 | 計算 | 結果 |
+|----|------|------|------|
+| **原始樣品重量** | \(W_{0}=27.1071\text{ g}\) | — | — |
+| **乾燥後的重量** | \(W_{d}=27.0244\text{ g}\) | — | — |
+| **失去的水分** | \(\Delta W = W_{0}-W_{d}\) | \(27.1071-27.0244=0.0827\text{ g}\) | 0.0827 g |
+| **濕基水分佔比** | \(\displaystyle \frac{\Delta W}{W_{0}}\times 100\%\) | \(\frac{0.0827}{27.1071}\times100=0.3051\%\) | **0.305 %** |
+
+&gt; **答案**：**濕基水分＝0.305 %**（即每 100 g 奶粉有 0.305 g 水）。
+
+---
+
+## 2. 之後算「乾基水分（水重 ÷ 乾物重 × 100）」
+
+| 量 | 公式 | 計算 | 結果 |
+|----|------|------|------|
+| **乾物重量** | \(W_{\text{dry}} = W_{d}-W_{\text{empty}}\) | \(27.0244-25.1036=1.9208\text{ g}\) | 1.9208 g |
+| **乾基水分佔比** | \(\displaystyle \frac{\Delta W}{W_{\text{dry}}}\times 100\%\) | \(\frac{0.0827}{1.9208}\times100=4.306\%\) | **4.306 %** |
+
+&gt; **答案**：**乾基水分＝4.306 %**（即每 100 g 乾物質有 4.306 g 水）。
+
+---
+
+## 3. 轉換「蛋白質含量（以含水奶粉計） → 乾基」
+
+標示：**每 100 g 含水奶粉中有 25.6 g 蛋白質**。  
+要換算成「每 100 g 乾物質」的蛋白質含量。
+
+1. **先算 100 g 濕基奶粉的乾重**  
+   - 濕基水分佔比 = 0.305 %  
+   - 乾重 = 100 g × (1 – 0.00305) = 99.695 g
+
+2. **再算 100 g 乾物質中的蛋白質**  
+   - 蛋白質原本是 25.6 g（在 100 g 濕基中）  
+   - 這 25.6 g 佔 99.695 g 乾物質的比例 =  
+     \[
+     \frac{25.6}{99.695}\times100 = 25.73\%\;(\text{g per 100 g dry})
+     \]
+
+&gt; **答案**：**每 100 g 乾物質中約有 25.73 g 蛋白質**。
+
+---
+
+### 總結
+
+| 指標 | 值 |
+|------|----------------|
+| 濕基水分 | 0.305 % |
+| 乾基水分 | 4.306 % |
+| 蛋白質（乾基） | 25.73 g per 100 g dry |
+
+如果你在做報告或實驗計算，只要把這些數值寫進去即可。祝你實驗順利！</pre></div>
+<div class="mine" id="mine2"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v2" value="對"> 對</label><label class="opt"><input type="radio" name="v2" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c2" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c2" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c2" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why2"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans2"></div></div>
+</section>
+<section class="card item" id="item3">
+<h2 class="it">第 3 題</h2>
+<div class="qbox">做牛肉乾：鮮肉的水分是 73%（濕基），烘成肉乾後水分是 20%（濕基）。假設烘乾時只有水分減少，固形物（乾物）完全不損失。請問 100 kg 鮮肉可以做出多少 kg 肉乾？烘乾時蒸發掉多少 kg 的水？如果要做 5.0 kg 肉乾，需要多少 kg 鮮肉？</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gpt-oss:20b</div>
+<div class="ai" id="ai3"><pre style="white-space:pre-wrap">**1. 先計算 100 kg 鮮肉可以產出多少乾肉**
+
+| 物質 | 體積 | 計算方式 | 結果 |
+|------|------|-----------|------|
+| 水分（鮮肉） | 73 %（濕基） | \(100\text{ kg}\times0.73 = 73\text{ kg}\) | 73 kg |
+| 固形物（鮮肉） | 27 %（濕基） | \(100\text{ kg}\times0.27 = 27\text{ kg}\) | 27 kg |
+
+烘乾時假設**只減少水分，固形物完全不損失**。  
+因此烘乾後的固形物仍為 27 kg。
+
+設烘乾後肉乾的重量為 \(M_{\text{dry}}\) kg。  
+肉乾的水分佔 20 %（濕基），故：
+
+\[
+\text{水分}_{\text{dry}} = 0.20\,M_{\text{dry}}, \qquad
+\text{固形物}_{\text{dry}} = 0.80\,M_{\text{dry}}
+\]
+
+因為固形物不變：
+
+\[
+0.80\,M_{\text{dry}} = 27\text{ kg}
+\]
+
+\[
+M_{\text{dry}} = \frac{27}{0.80} = 33.75\text{ kg}
+\]
+
+**答：** 100 kg 鮮肉可產出 **33.75 kg 肉乾**。
+
+---
+
+**2. 乾燥時蒸發掉多少水**
+
+烘乾後水分：
+
+\[
+\text{水分}_{\text{dry}} = 0.20\times 33.75 = 6.75\text{ kg}
+\]
+
+蒸發掉的水分：
+
+\[
+\text{蒸發水} = \text{鮮肉水分} - \text{乾肉水分}
+= 73\text{ kg} - 6.75\text{ kg}
+= 66.25\text{ kg}
+\]
+
+**答：** 乾燥時蒸發掉 **66.25 kg 水**。
+
+---
+
+**3. 若要做 5.0 kg 肉乾，需要多少鮮肉**
+
+5.0 kg 肉乾中的固形物：
+
+\[
+\text{固形物}_{\text{dry}} = 0.80 \times 5.0 = 4.0\text{ kg}
+\]
+
+因鮮肉固形物佔 27 %：
+
+\[
+\text{需要鮮肉} = \frac{4.0}{0.27}
+\approx 14.815\text{ kg}
+\]
+
+**答：** 為製造 5.0 kg 肉乾，必須使用 **約 14.8 kg 鮮肉**（四捨五入到小數點後一位）。
+
+---
+
+### 小結
+
+| 需求 | 結果 |
+|------|------|
+| 100 kg 鮮肉 → 肉乾重量 | 33.75 kg |
+| 蒸發掉的水分 | 66.25 kg |
+| 製造 5.0 kg 肉乾所需鮮肉 | 14.8 kg |
+
+這些數值已經按照「濕基」的定義進行計算。祝你實驗順利！</pre></div>
+<div class="mine" id="mine3"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v3" value="對"> 對</label><label class="opt"><input type="radio" name="v3" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c3" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c3" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c3" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why3"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans3"></div></div>
+</section>
+<section class="card item" id="item4">
+<h2 class="it">第 4 題</h2>
+<div class="qbox">測兩種食品的水分（果醬用 70 °C 減壓烘箱，蛋糕用 105 °C 烘箱，都烘到恆重；下面的重量都已經扣掉鋁皿）。果醬 5.0124 g 烘乾後剩 3.2580 g；蛋糕 5.0068 g 烘乾後剩 3.7050 g。另外用水活性計測得果醬 aw = 0.80，蛋糕 aw = 0.92。請算兩者的水分（濕基 %），說明哪一個水分含量比較高；再依「大多數細菌需要 aw ≥ 0.91 才能生長」判斷哪一個比較容易長細菌。</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gemma4:e4b</div>
+<div class="ai" id="ai4"><pre style="white-space:pre-wrap">同學你好，這是一個典型的食品分析實驗數據計算題。我會一步一步、詳細地為你計算，並解釋每個步驟的意義。
+
+---
+
+## 🔬 食品水分含量計算與微生物生長預測分析
+
+### 📌 任務目標
+
+1. 計算果醬和蛋糕的**水分含量（濕基 %）**。
+2. 比較兩者的水分含量，判斷哪一個較高。
+3. 根據水活性 ($\text{a}_{\text{w}}$) 判斷哪一個食品較容易滋生細菌。
+
+---
+
+### 📝 步驟一：計算水分含量（濕基 %）
+
+**【概念釐清】**
+* **濕基百分比 ($\text{w}_{\text{wet}}$ 或 $\text{Moisture Content on Wet Basis}$)**：指的是食品總重量中，水分所佔的比例。
+$$\text{水分}(\%) = \frac{\text{水分重量}}{\text{原始食品重量}} \times 100\%$$
+
+**【計算原理】**
+$$\text{水分重量} = \text{原始食品重量} - \text{乾燥後剩餘物重量}$$
+
+---
+
+#### 🍰 1. 果醬的計算
+
+* **原始果醬重量 ($\text{W}_{\text{initial, jam}}$)** $= 5.0124 \text{ g}$
+* **烘乾後剩餘物重量 ($\text{W}_{\text{dry, jam}}$)** $= 3.2580 \text{ g}$
+
+**步驟 1a：計算果醬中的水分重量**
+$$\text{水分重量}_{\text{jam}} = \text{W}_{\text{initial, jam}} - \text{W}_{\text{dry, jam}}$$
+$$\text{水分重量}_{\text{jam}} = 5.0124 \text{ g} - 3.2580 \text{ g} = 1.7544 \text{ g}$$
+
+**步驟 1b：計算果醬的濕基水分含量 ($\text{w}_{\text{jam}}$)**
+$$\text{w}_{\text{jam}} = \frac{\text{水分重量}_{\text{jam}}}{\text{W}_{\text{initial, jam}}} \times 100\%$$
+$$\text{w}_{\text{jam}} = \frac{1.7544 \text{ g}}{5.0124 \text{ g}} \times 100\%$$
+$$\text{w}_{\text{jam}} \approx 0.35002 \times 100\%$$
+$$\mathbf{\text{w}_{\text{jam}} \approx 35.00\%}$$
+
+---
+
+#### 🎂 2. 蛋糕的計算
+
+* **原始蛋糕重量 ($\text{W}_{\text{initial, cake}}$)** $= 5.0068 \text{ g}$
+* **烘乾後剩餘物重量 ($\text{W}_{\text{dry, cake}}$)** $= 3.7050 \text{ g}$
+
+**步驟 2a：計算蛋糕中的水分重量**
+$$\text{水分重量}_{\text{cake}} = \text{W}_{\text{initial, cake}} - \text{W}_{\text{dry, cake}}$$
+$$\text{水分重量}_{\text{cake}} = 5.0068 \text{ g} - 3.7050 \text{ g} = 1.3018 \text{ g}$$
+
+**步驟 2b：計算蛋糕的濕基水分含量 ($\text{w}_{\text{cake}}$)**
+$$\text{w}_{\text{cake}} = \frac{\text{水分重量}_{\text{cake}}}{\text{W}_{\text{initial, cake}}} \times 100\%$$
+$$\text{w}_{\text{cake}} = \frac{1.3018 \text{ g}}{5.0068 \text{ g}} \times 100\%$$
+$$\text{w}_{\text{cake}} \approx 0.26003 \times 100\%$$
+$$\mathbf{\text{w}_{\text{cake}} \approx 26.00\%}$$
+
+---
+
+### 📊 步驟二：比較水分含量
+
+比較計算結果：
+* 果醬水分含量 $\approx 35.00\%$
+* 蛋糕水分含量 $\approx 26.00\%$
+
+**結論：果醬的水分含量比較高。**
+
+---
+
+### 🦠 步驟三：依水活性 ($\text{a}_{\text{w}}$) 判斷細菌生長風險
+
+**【判斷標準】**
+題目給定的標準是：「大多數細菌需要 $\text{a}_{\text{w}} \ge 0.91$ 才能生長。」
+
+**【分析】**
+* **果醬 ($\text{a}_{\text{w}} = 0.80$)**：
+  $0.80 &lt; 0.91$。水活性低於細菌生長所需的最低值。
+* **蛋糕 ($\text{a}_{\text{w}} = 0.92$)**：
+  $0.92 \ge 0.91$。水活性高於細菌生長所需的最低值。
+
+**結論：蛋糕的水活性較高，因此蛋糕比較容易長細菌。**
+
+---
+
+## 🌟 最終答案彙整
+
+1. **果醬的水分含量（濕基 %）**：$\mathbf{35.00\%}$
+2. **蛋糕的水分含量（濕基 %）**：$\mathbf{26.00\%}$
+3. **水分含量比較**：**果醬**的水分含量比較高。
+4. **細菌生長風險判斷**：**蛋糕**比較容易長細菌（因為 $\text{a}_{\text{w}} = 0.92$，超過細菌生長的臨界值 $0.91$）。</pre></div>
+<div class="mine" id="mine4"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v4" value="對"> 對</label><label class="opt"><input type="radio" name="v4" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c4" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c4" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c4" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why4"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans4"></div></div>
+</section>
+<section class="card item" id="item5">
+<h2 class="it">第 5 題</h2>
+<div class="qbox">同學測牛肉乾的水分：空鋁皿 28.5120 g，鋁皿加肉乾 31.5236 g，烘到恆重後鋁皿加樣品 30.9012 g。他在報告寫：「水分 = (31.5236 − 30.9012) ÷ 31.5236 × 100 = 1.97%」。這個結果合理嗎？如果不合理，錯在哪裡？正確答案是多少 %？</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gemma4:e4b</div>
+<div class="ai" id="ai5"><pre style="white-space:pre-wrap">這是一個典型的食品分析中「水分測定法」（通常是烘乾法）的計算題。您需要仔細檢查學生計算的原理是否正確，以及公式是否應用到位。
+
+以下我會一步一步為您詳細解析這個問題。
+
+---
+
+### 🧪 實驗數據整理
+
+*   **空鋁皿重量 ($W_{皿}$)**：$28.5120 \text{ g}$
+*   **鋁皿 + 肉乾（濕樣品）重量 ($W_{濕}$)**：$31.5236 \text{ g}$
+*   **烘乾後鋁皿 + 肉乾（乾樣品）重量 ($W_{乾}$)**：$30.9012 \text{ g}$
+
+### 🔍 學生計算的分析
+
+學生寫的公式是：
+$$\text{水分} = \frac{(31.5236 - 30.9012)}{31.5236} \times 100 = 1.97\%$$
+
+**學生計算的原理分析：**
+
+學生計算的分子 $\text{（$31.5236 - 30.9012$）}$ 代表的是**損失的質量**（即水分的質量）。
+
+學生計算的**分母**是 $\text{（$31.5236$）}$，這代表的是**原始樣品的總質量**（鋁皿 + 濕樣品）。
+
+**結論：**
+學生計算的公式 $\frac{\text{損失的質量}}{\text{原始樣品總質量}} \times 100\%$ 其實是計算**水分的百分比**，但是**分母的設定是錯誤的**。
+
+**錯誤點在於：**
+水分的百分比（$\text{w/w\%}$）應該是**「樣品中水分質量的比率」**，因此分母必須是**「樣品本身的質量」**，而不是「鋁皿 + 樣品」的總質量。
+
+---
+
+### ✅ 正確的計算步驟（水分百分比 $\text{w/w\%}$）
+
+水分百分比的標準公式是：
+$$\text{水分百分比} (\%) = \frac{\text{失重質量}}{\text{原始樣品質量}} \times 100\%$$
+
+#### **步驟一：計算樣品本身的質量 ($M_{樣品}$)**
+
+我們需要知道肉乾本身（不含鋁皿）的初始質量。
+$$M_{樣品} = W_{濕} - W_{皿}$$
+$$M_{樣品} = 31.5236 \text{ g} - 28.5120 \text{ g} = 3.0116 \text{ g}$$
+
+#### **步驟二：計算烘乾後樣品的質量 ($M_{乾樣品}$)**
+
+我們需要知道烘乾後肉乾本身的質量。
+$$M_{乾樣品} = W_{乾} - W_{皿}$$
+$$M_{乾樣品} = 30.9012 \text{ g} - 28.5120 \text{ g} = 2.3892 \text{ g}$$
+
+#### **步驟三：計算失水質量 ($\text{Mass}_{水}$)**
+
+失水質量就是濕樣品質量與乾樣品質量的差。
+$$\text{Mass}_{水} = M_{樣品} - M_{乾樣品}$$
+$$\text{Mass}_{水} = 3.0116 \text{ g} - 2.3892 \text{ g} = 0.6224 \text{ g}$$
+
+#### **步驟四：計算水分百分比 ($\text{Moisture Content}$)**
+
+使用標準公式：
+$$\text{水分百分比} (\%) = \frac{\text{Mass}_{水}}{M_{樣品}} \times 100\%$$
+$$\text{水分百分比} (\%) = \frac{0.6224 \text{ g}}{3.0116 \text{ g}} \times 100\%$$
+$$\text{水分百分比} (\%) \approx 0.20669 \times 100\%$$
+$$\text{水分百分比} (\%) \approx 20.67\%$$
+
+---
+
+### 📝 總結與答案
+
+**1. 這個結果合理嗎？**
+**不合理。** 學生在計算時將「鋁皿的重量」誤植入了分母中，導致分母的質量過大，計算出的水分百分比值偏低，且公式的物理意義不正確。
+
+**2. 錯在哪裡？**
+錯誤在於：計算水分百分比時，**分母必須是「原始樣品（濕肉乾）的質量」**，而不是「鋁皿 + 濕肉乾的總質量」。
+
+**3. 正確答案是多少 %？**
+正確的計算結果是 **$20.67\%$**。</pre></div>
+<div class="mine" id="mine5"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v5" value="對"> 對</label><label class="opt"><input type="radio" name="v5" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c5" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c5" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c5" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why5"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans5"></div></div>
+</section>
+<div class="card noprint"><div class="mine" id="oaibox" style="border:0;margin:0 0 12px;padding:0"><b>這次作答有沒有用其他 AI 工具（ChatGPT、Gemini 等）？</b><div class="cap">照實填就好，不影響分數，老師只是想知道大家怎麼做。</div><label class="opt"><input type="radio" name="oai" value="沒有"> 沒有</label><label class="opt"><input type="radio" name="oai" value="查觀念"> 有，用來查觀念或公式</label><label class="opt"><input type="radio" name="oai" value="貼題目"> 有，把題目或解答貼給它</label></div><button class="pb" id="send">送出給老師</button><div class="msg" id="msg"></div><p class="cap" style="margin:8px 0 0">作答會自動存在這台裝置上；按「送出給老師」才會交出去。</p></div>
+</main>
+<script type="application/json" id="data">[{"no": 1, "src": "gpt-oss-20b-low_M1_33", "response": "**步驟 1：先把所有秤重數據寫成表格方便比較**\n\n| 時間 | 鋁皿+樣品重量 (g) |\n|------|---------------------|\n| 0 h  | 32.4518 |\n| 2 h  | 32.9101 |\n| 3 h  | 32.9063 |\n| 4 h  | 32.9049 |\n\n> **規定**：連續兩次秤重相差 **2 mg 以內** 才算達到恆重，並以最後一次秤重作計算。\n\n**步驟 2：判斷何時達到恆重**\n\n計算相鄰兩次秤重的差值（以 mg 為單位）：\n\n| 兩次秤重 | 差值 (g) | 差值 (mg) |\n|----------|----------|-----------|\n| 2 h → 3 h | 32.9101 – 32.9063 = 0.0038 | **3.8 mg** |\n| 3 h → 4 h | 32.9063 – 32.9049 = 0.0014 | **1.4 mg** |\n\n- 2 h → 3 h 的差值 3.8 mg > 2 mg → 未達恆重  \n- 3 h → 4 h 的差值 1.4 mg ≤ 2 mg → 達到恆重  \n\n> **結論**：**在 4 小時時**才算達到恆重，並以 **32.9049 g** 為最終乾燥後的重量。\n\n---\n\n**步驟 3：計算豆腐的水分（濕基）**\n\n1. **初始樣品重量**（含水）  \n   \\[\n   W_{\\text{initial}} = 35.4630\\ \\text{g}\n   \\]\n\n2. **乾燥後重量**（含乾物）  \n   \\[\n   W_{\\text{dry}} = 32.9049\\ \\text{g}\n   \\]\n\n3. **水分重量**  \n   \\[\n   W_{\\text{water}} = W_{\\text{initial}} - W_{\\text{dry}}\n                      = 35.4630 - 32.9049\n                      = 2.5581\\ \\text{g}\n   \\]\n\n4. **濕基水分百分比**  \n   \\[\n   \\%\\text{Moisture}_{\\text{wet}} =\n   \\frac{W_{\\text{water}}}{W_{\\text{initial}}}\\times 100\n   = \\frac{2.5581}{35.4630}\\times 100\n   \\approx 7.22\\%\n   \\]\n\n---\n\n**步驟 4：計算乾基水分百分比**\n\n乾基水分百分比的定義是「水分重量 ÷ 乾物重量 × 100」。\n\n\\[\n\\%\\text{Moisture}_{\\text{dry}} =\n\\frac{W_{\\text{water}}}{W_{\\text{dry}}}\\times 100\n= \\frac{2.5581}{32.9049}\\times 100\n\\approx 7.78\\%\n\\]\n\n---\n\n### 最終答案\n\n| 參數 | 值 |\n|------|----|\n| **達到恆重的時間** | 4 小時 |\n| **最終乾燥後重量** | 32.9049 g |\n| **濕基水分百分比** | **7.22 %** |\n| **乾基水分百分比** | **7.78 %** |\n\n這就是按照規定的秤重差值判斷恆重並計算豆腐水分的完整步驟與結果。祝實驗順利！"}, {"no": 2, "src": "gpt-oss-20b-low_M2_33", "response": "下面把每一步拆成最簡單的算式，方便你跟著算。\n\n---\n\n## 1. 先算「水分含量（濕基 %）」  \n\n| 量 | 公式 | 計算 | 結果 |\n|----|------|------|------|\n| **原始樣品重量** | \\(W_{0}=27.1071\\text{ g}\\) | — | — |\n| **乾燥後的重量** | \\(W_{d}=27.0244\\text{ g}\\) | — | — |\n| **失去的水分** | \\(\\Delta W = W_{0}-W_{d}\\) | \\(27.1071-27.0244=0.0827\\text{ g}\\) | 0.0827 g |\n| **濕基水分佔比** | \\(\\displaystyle \\frac{\\Delta W}{W_{0}}\\times 100\\%\\) | \\(\\frac{0.0827}{27.1071}\\times100=0.3051\\%\\) | **0.305 %** |\n\n> **答案**：**濕基水分＝0.305 %**（即每 100 g 奶粉有 0.305 g 水）。\n\n---\n\n## 2. 之後算「乾基水分（水重 ÷ 乾物重 × 100）」\n\n| 量 | 公式 | 計算 | 結果 |\n|----|------|------|------|\n| **乾物重量** | \\(W_{\\text{dry}} = W_{d}-W_{\\text{empty}}\\) | \\(27.0244-25.1036=1.9208\\text{ g}\\) | 1.9208 g |\n| **乾基水分佔比** | \\(\\displaystyle \\frac{\\Delta W}{W_{\\text{dry}}}\\times 100\\%\\) | \\(\\frac{0.0827}{1.9208}\\times100=4.306\\%\\) | **4.306 %** |\n\n> **答案**：**乾基水分＝4.306 %**（即每 100 g 乾物質有 4.306 g 水）。\n\n---\n\n## 3. 轉換「蛋白質含量（以含水奶粉計） → 乾基」\n\n標示：**每 100 g 含水奶粉中有 25.6 g 蛋白質**。  \n要換算成「每 100 g 乾物質」的蛋白質含量。\n\n1. **先算 100 g 濕基奶粉的乾重**  \n   - 濕基水分佔比 = 0.305 %  \n   - 乾重 = 100 g × (1 – 0.00305) = 99.695 g\n\n2. **再算 100 g 乾物質中的蛋白質**  \n   - 蛋白質原本是 25.6 g（在 100 g 濕基中）  \n   - 這 25.6 g 佔 99.695 g 乾物質的比例 =  \n     \\[\n     \\frac{25.6}{99.695}\\times100 = 25.73\\%\\;(\\text{g per 100 g dry})\n     \\]\n\n> **答案**：**每 100 g 乾物質中約有 25.73 g 蛋白質**。\n\n---\n\n### 總結\n\n| 指標 | 值 |\n|------|----------------|\n| 濕基水分 | 0.305 % |\n| 乾基水分 | 4.306 % |\n| 蛋白質（乾基） | 25.73 g per 100 g dry |\n\n如果你在做報告或實驗計算，只要把這些數值寫進去即可。祝你實驗順利！"}, {"no": 3, "src": "gpt-oss-20b-low_M3_33", "response": "**1. 先計算 100 kg 鮮肉可以產出多少乾肉**\n\n| 物質 | 體積 | 計算方式 | 結果 |\n|------|------|-----------|------|\n| 水分（鮮肉） | 73 %（濕基） | \\(100\\text{ kg}\\times0.73 = 73\\text{ kg}\\) | 73 kg |\n| 固形物（鮮肉） | 27 %（濕基） | \\(100\\text{ kg}\\times0.27 = 27\\text{ kg}\\) | 27 kg |\n\n烘乾時假設**只減少水分，固形物完全不損失**。  \n因此烘乾後的固形物仍為 27 kg。\n\n設烘乾後肉乾的重量為 \\(M_{\\text{dry}}\\) kg。  \n肉乾的水分佔 20 %（濕基），故：\n\n\\[\n\\text{水分}_{\\text{dry}} = 0.20\\,M_{\\text{dry}}, \\qquad\n\\text{固形物}_{\\text{dry}} = 0.80\\,M_{\\text{dry}}\n\\]\n\n因為固形物不變：\n\n\\[\n0.80\\,M_{\\text{dry}} = 27\\text{ kg}\n\\]\n\n\\[\nM_{\\text{dry}} = \\frac{27}{0.80} = 33.75\\text{ kg}\n\\]\n\n**答：** 100 kg 鮮肉可產出 **33.75 kg 肉乾**。\n\n---\n\n**2. 乾燥時蒸發掉多少水**\n\n烘乾後水分：\n\n\\[\n\\text{水分}_{\\text{dry}} = 0.20\\times 33.75 = 6.75\\text{ kg}\n\\]\n\n蒸發掉的水分：\n\n\\[\n\\text{蒸發水} = \\text{鮮肉水分} - \\text{乾肉水分}\n= 73\\text{ kg} - 6.75\\text{ kg}\n= 66.25\\text{ kg}\n\\]\n\n**答：** 乾燥時蒸發掉 **66.25 kg 水**。\n\n---\n\n**3. 若要做 5.0 kg 肉乾，需要多少鮮肉**\n\n5.0 kg 肉乾中的固形物：\n\n\\[\n\\text{固形物}_{\\text{dry}} = 0.80 \\times 5.0 = 4.0\\text{ kg}\n\\]\n\n因鮮肉固形物佔 27 %：\n\n\\[\n\\text{需要鮮肉} = \\frac{4.0}{0.27}\n\\approx 14.815\\text{ kg}\n\\]\n\n**答：** 為製造 5.0 kg 肉乾，必須使用 **約 14.8 kg 鮮肉**（四捨五入到小數點後一位）。\n\n---\n\n### 小結\n\n| 需求 | 結果 |\n|------|------|\n| 100 kg 鮮肉 → 肉乾重量 | 33.75 kg |\n| 蒸發掉的水分 | 66.25 kg |\n| 製造 5.0 kg 肉乾所需鮮肉 | 14.8 kg |\n\n這些數值已經按照「濕基」的定義進行計算。祝你實驗順利！"}, {"no": 4, "src": "gemma4-e4b-nothink_M4_11", "response": "同學你好，這是一個典型的食品分析實驗數據計算題。我會一步一步、詳細地為你計算，並解釋每個步驟的意義。\n\n---\n\n## 🔬 食品水分含量計算與微生物生長預測分析\n\n### 📌 任務目標\n\n1. 計算果醬和蛋糕的**水分含量（濕基 %）**。\n2. 比較兩者的水分含量，判斷哪一個較高。\n3. 根據水活性 ($\\text{a}_{\\text{w}}$) 判斷哪一個食品較容易滋生細菌。\n\n---\n\n### 📝 步驟一：計算水分含量（濕基 %）\n\n**【概念釐清】**\n* **濕基百分比 ($\\text{w}_{\\text{wet}}$ 或 $\\text{Moisture Content on Wet Basis}$)**：指的是食品總重量中，水分所佔的比例。\n$$\\text{水分}(\\%) = \\frac{\\text{水分重量}}{\\text{原始食品重量}} \\times 100\\%$$\n\n**【計算原理】**\n$$\\text{水分重量} = \\text{原始食品重量} - \\text{乾燥後剩餘物重量}$$\n\n---\n\n#### 🍰 1. 果醬的計算\n\n* **原始果醬重量 ($\\text{W}_{\\text{initial, jam}}$)** $= 5.0124 \\text{ g}$\n* **烘乾後剩餘物重量 ($\\text{W}_{\\text{dry, jam}}$)** $= 3.2580 \\text{ g}$\n\n**步驟 1a：計算果醬中的水分重量**\n$$\\text{水分重量}_{\\text{jam}} = \\text{W}_{\\text{initial, jam}} - \\text{W}_{\\text{dry, jam}}$$\n$$\\text{水分重量}_{\\text{jam}} = 5.0124 \\text{ g} - 3.2580 \\text{ g} = 1.7544 \\text{ g}$$\n\n**步驟 1b：計算果醬的濕基水分含量 ($\\text{w}_{\\text{jam}}$)**\n$$\\text{w}_{\\text{jam}} = \\frac{\\text{水分重量}_{\\text{jam}}}{\\text{W}_{\\text{initial, jam}}} \\times 100\\%$$\n$$\\text{w}_{\\text{jam}} = \\frac{1.7544 \\text{ g}}{5.0124 \\text{ g}} \\times 100\\%$$\n$$\\text{w}_{\\text{jam}} \\approx 0.35002 \\times 100\\%$$\n$$\\mathbf{\\text{w}_{\\text{jam}} \\approx 35.00\\%}$$\n\n---\n\n#### 🎂 2. 蛋糕的計算\n\n* **原始蛋糕重量 ($\\text{W}_{\\text{initial, cake}}$)** $= 5.0068 \\text{ g}$\n* **烘乾後剩餘物重量 ($\\text{W}_{\\text{dry, cake}}$)** $= 3.7050 \\text{ g}$\n\n**步驟 2a：計算蛋糕中的水分重量**\n$$\\text{水分重量}_{\\text{cake}} = \\text{W}_{\\text{initial, cake}} - \\text{W}_{\\text{dry, cake}}$$\n$$\\text{水分重量}_{\\text{cake}} = 5.0068 \\text{ g} - 3.7050 \\text{ g} = 1.3018 \\text{ g}$$\n\n**步驟 2b：計算蛋糕的濕基水分含量 ($\\text{w}_{\\text{cake}}$)**\n$$\\text{w}_{\\text{cake}} = \\frac{\\text{水分重量}_{\\text{cake}}}{\\text{W}_{\\text{initial, cake}}} \\times 100\\%$$\n$$\\text{w}_{\\text{cake}} = \\frac{1.3018 \\text{ g}}{5.0068 \\text{ g}} \\times 100\\%$$\n$$\\text{w}_{\\text{cake}} \\approx 0.26003 \\times 100\\%$$\n$$\\mathbf{\\text{w}_{\\text{cake}} \\approx 26.00\\%}$$\n\n---\n\n### 📊 步驟二：比較水分含量\n\n比較計算結果：\n* 果醬水分含量 $\\approx 35.00\\%$\n* 蛋糕水分含量 $\\approx 26.00\\%$\n\n**結論：果醬的水分含量比較高。**\n\n---\n\n### 🦠 步驟三：依水活性 ($\\text{a}_{\\text{w}}$) 判斷細菌生長風險\n\n**【判斷標準】**\n題目給定的標準是：「大多數細菌需要 $\\text{a}_{\\text{w}} \\ge 0.91$ 才能生長。」\n\n**【分析】**\n* **果醬 ($\\text{a}_{\\text{w}} = 0.80$)**：\n  $0.80 < 0.91$。水活性低於細菌生長所需的最低值。\n* **蛋糕 ($\\text{a}_{\\text{w}} = 0.92$)**：\n  $0.92 \\ge 0.91$。水活性高於細菌生長所需的最低值。\n\n**結論：蛋糕的水活性較高，因此蛋糕比較容易長細菌。**\n\n---\n\n## 🌟 最終答案彙整\n\n1. **果醬的水分含量（濕基 %）**：$\\mathbf{35.00\\%}$\n2. **蛋糕的水分含量（濕基 %）**：$\\mathbf{26.00\\%}$\n3. **水分含量比較**：**果醬**的水分含量比較高。\n4. **細菌生長風險判斷**：**蛋糕**比較容易長細菌（因為 $\\text{a}_{\\text{w}} = 0.92$，超過細菌生長的臨界值 $0.91$）。"}, {"no": 5, "src": "gemma4-e4b-nothink_M5_22", "response": "這是一個典型的食品分析中「水分測定法」（通常是烘乾法）的計算題。您需要仔細檢查學生計算的原理是否正確，以及公式是否應用到位。\n\n以下我會一步一步為您詳細解析這個問題。\n\n---\n\n### 🧪 實驗數據整理\n\n*   **空鋁皿重量 ($W_{皿}$)**：$28.5120 \\text{ g}$\n*   **鋁皿 + 肉乾（濕樣品）重量 ($W_{濕}$)**：$31.5236 \\text{ g}$\n*   **烘乾後鋁皿 + 肉乾（乾樣品）重量 ($W_{乾}$)**：$30.9012 \\text{ g}$\n\n### 🔍 學生計算的分析\n\n學生寫的公式是：\n$$\\text{水分} = \\frac{(31.5236 - 30.9012)}{31.5236} \\times 100 = 1.97\\%$$\n\n**學生計算的原理分析：**\n\n學生計算的分子 $\\text{（$31.5236 - 30.9012$）}$ 代表的是**損失的質量**（即水分的質量）。\n\n學生計算的**分母**是 $\\text{（$31.5236$）}$，這代表的是**原始樣品的總質量**（鋁皿 + 濕樣品）。\n\n**結論：**\n學生計算的公式 $\\frac{\\text{損失的質量}}{\\text{原始樣品總質量}} \\times 100\\%$ 其實是計算**水分的百分比**，但是**分母的設定是錯誤的**。\n\n**錯誤點在於：**\n水分的百分比（$\\text{w/w\\%}$）應該是**「樣品中水分質量的比率」**，因此分母必須是**「樣品本身的質量」**，而不是「鋁皿 + 樣品」的總質量。\n\n---\n\n### ✅ 正確的計算步驟（水分百分比 $\\text{w/w\\%}$）\n\n水分百分比的標準公式是：\n$$\\text{水分百分比} (\\%) = \\frac{\\text{失重質量}}{\\text{原始樣品質量}} \\times 100\\%$$\n\n#### **步驟一：計算樣品本身的質量 ($M_{樣品}$)**\n\n我們需要知道肉乾本身（不含鋁皿）的初始質量。\n$$M_{樣品} = W_{濕} - W_{皿}$$\n$$M_{樣品} = 31.5236 \\text{ g} - 28.5120 \\text{ g} = 3.0116 \\text{ g}$$\n\n#### **步驟二：計算烘乾後樣品的質量 ($M_{乾樣品}$)**\n\n我們需要知道烘乾後肉乾本身的質量。\n$$M_{乾樣品} = W_{乾} - W_{皿}$$\n$$M_{乾樣品} = 30.9012 \\text{ g} - 28.5120 \\text{ g} = 2.3892 \\text{ g}$$\n\n#### **步驟三：計算失水質量 ($\\text{Mass}_{水}$)**\n\n失水質量就是濕樣品質量與乾樣品質量的差。\n$$\\text{Mass}_{水} = M_{樣品} - M_{乾樣品}$$\n$$\\text{Mass}_{水} = 3.0116 \\text{ g} - 2.3892 \\text{ g} = 0.6224 \\text{ g}$$\n\n#### **步驟四：計算水分百分比 ($\\text{Moisture Content}$)**\n\n使用標準公式：\n$$\\text{水分百分比} (\\%) = \\frac{\\text{Mass}_{水}}{M_{樣品}} \\times 100\\%$$\n$$\\text{水分百分比} (\\%) = \\frac{0.6224 \\text{ g}}{3.0116 \\text{ g}} \\times 100\\%$$\n$$\\text{水分百分比} (\\%) \\approx 0.20669 \\times 100\\%$$\n$$\\text{水分百分比} (\\%) \\approx 20.67\\%$$\n\n---\n\n### 📝 總結與答案\n\n**1. 這個結果合理嗎？**\n**不合理。** 學生在計算時將「鋁皿的重量」誤植入了分母中，導致分母的質量過大，計算出的水分百分比值偏低，且公式的物理意義不正確。\n\n**2. 錯在哪裡？**\n錯誤在於：計算水分百分比時，**分母必須是「原始樣品（濕肉乾）的質量」**，而不是「鋁皿 + 濕肉乾的總質量」。\n\n**3. 正確答案是多少 %？**\n正確的計算結果是 **$20.67\\%$**。"}]</script>
+<script type="application/json" id="cfg">{"set": "moist-v1", "url": "https://script.google.com/macros/s/AKfycbz0RGi3DTu0V2ftiIHJImln2PgazNndRm4ZoXZiG9SJ7DClXRzEsh-gH3GDKdR3Vol2/exec"}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+(function(){
+var DATA = JSON.parse(document.getElementById('data').textContent);
+var STUDENT = document.body.dataset.mode === 'student';
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+var MATH_RE = /\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$|\\\([\s\S]*?\\\)|\$[^$\n]+?\$/g;
+function renderMd(text){
+  var maths = [];
+  var t = text.replace(MATH_RE, function(m){ maths.push(m); return 'MATHPH' + (maths.length-1) + 'XEND'; });
+  var out = marked.parse(t);
+  out = out.replace(/MATHPH(\d+)XEND/g, function(_,i){ return esc(maths[+i]); });
+  return out;
+}
+function render(el, text){
+  try{
+    if (typeof marked === 'undefined') throw new Error('no marked');
+    el.innerHTML = renderMd(text);
+    el.querySelectorAll('table').forEach(function(tb){
+      var w = document.createElement('div'); w.className = 'tw';
+      tb.parentNode.insertBefore(w, tb); w.appendChild(tb);
+    });
+    if (typeof renderMathInElement === 'function'){
+      renderMathInElement(el, {delimiters:[
+        {left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},
+        {left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],
+        // AI 原文的 % 在 LaTeX 裡是註解符號，會讓公式整段壞掉；只在算式內補成 \%，文字不動
+        preProcess:function(m){ return m.replace(/(^|[^\\])%/g, '$1\\%'); },
+        throwOnError:false});
+    }
+  }catch(e){
+    el.innerHTML = '';
+    var p = document.createElement('pre'); p.style.whiteSpace = 'pre-wrap'; p.textContent = text;
+    el.appendChild(p);
+  }
+}
+DATA.forEach(function(d){
+  var el = document.getElementById('ai' + d.no);
+  if (el) render(el, d.response);
+});
+function sget(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function sset(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+if (STUDENT){
+  var CFG = JSON.parse(document.getElementById('cfg').textContent);
+  var P = 'aiHunt_' + CFG.set + '_';
+  function bind(el, key){
+    var v = sget(P + key);
+    if (v !== null) el.value = v;
+    el.addEventListener('input', function(){ sset(P + key, el.value); });
+    el.addEventListener('change', function(){ sset(P + key, el.value); });
+  }
+  function bindRadio(name, key){
+    var v = sget(P + key);
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function(r){
+      if (v && r.value === v) r.checked = true;
+      r.addEventListener('change', function(){ sset(P + key, r.value); });
+    });
+  }
+  function radio(name){ var r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ''; }
+  ['sid','sname','course'].forEach(function(id){ bind(document.getElementById(id), id); });
+  bindRadio('oai', 'oai');
+  DATA.forEach(function(d){
+    var n = d.no;
+    bindRadio('v' + n, n + '_v'); bindRadio('c' + n, n + '_c');
+    bind(document.getElementById('why' + n), n + '_why');
+    bind(document.getElementById('ans' + n), n + '_ans');
+  });
+  var btn = document.getElementById('send'), msg = document.getElementById('msg');
+  function say(t, ok){ msg.textContent = t; msg.className = 'msg ' + (ok ? 'ok' : 'bad'); }
+  var done = sget(P + 'sent');
+  if (done && msg) say('上次已送出（' + done + '）。修改後可以再送一次，老師會看到每一次。', true);
+  if (btn) btn.addEventListener('click', function(){
+    document.querySelectorAll('.miss').forEach(function(e){ e.classList.remove('miss'); });
+    var sid = document.getElementById('sid').value.trim().toUpperCase();
+    var name = document.getElementById('sname').value.trim();
+    var course = document.getElementById('course').value;
+    var bad = null;
+    function miss(el){ el.classList.add('miss'); if (!bad) bad = el; }
+    if (!/^[A-Z]?\d{6,10}$/.test(sid)) miss(document.getElementById('sid'));
+    if (!name) miss(document.getElementById('sname'));
+    if (!course) miss(document.getElementById('course'));
+    var items = DATA.map(function(d){
+      var n = d.no, it = {no: n, src: d.src, verdict: radio('v' + n), conf: radio('c' + n),
+        why: document.getElementById('why' + n).value.trim(), ans: document.getElementById('ans' + n).value.trim()};
+      if (!it.verdict || !it.conf || (it.verdict === '錯' && it.why.length < 4)) miss(document.getElementById('mine' + n));
+      return it;
+    });
+    var oai = radio('oai');
+    if (!oai) miss(document.getElementById('oaibox'));
+    if (bad){
+      say('還有沒填的地方（紅框）：學號、姓名、班級；每題要選對或錯、選把握程度；選「錯」要寫錯在哪一步；最後一題有沒有用其他 AI。', false);
+      bad.scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    btn.disabled = true; say('送出中…', true);
+    fetch(CFG.url, {method:'POST', credentials:'omit', redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({kind:'ai_error_hunt', set: CFG.set, sid: sid, name: name, course: course, other_ai: oai, items: items})})
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      var j = null; try{ j = JSON.parse(t); }catch(e){}
+      if (j && j.ok === true){
+        var when = new Date().toLocaleString('zh-TW', {hour12:false});
+        sset(P + 'sent', when + '，第 ' + j.nth + ' 次');
+        say('已送出 ' + j.saved + ' 題（第 ' + j.nth + ' 次，' + when + '）。老師收到了。', true);
+      } else {
+        say('沒有送成功：' + ((j && j.error) || '伺服器沒有正常回應。') + ' 你的作答還留在這台裝置上，請再按一次，或舉手找老師。', false);
+      }
+    })
+    .catch(function(){ say('沒有送成功：網路連線有問題。你的作答還留在這台裝置上，請再按一次，或按「列印」交紙本。', false); })
+    .then(function(){ btn.disabled = false; });
+  });
+}
+})();
+</script>
+</body>
+</html>
