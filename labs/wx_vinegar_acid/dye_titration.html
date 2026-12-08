@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>色素干擾滴定：酚酞 vs pH 計</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--ink:#1e293b;--ink-2:#475569;--ink-3:#94a3b8;--line:#e2e8f0;--accent:#c2410c;--accent-2:#0f766e;--warn:#b45309;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC',sans-serif;font-size:17px;line-height:1.75}
+header{background:linear-gradient(135deg,#ea580c,#be123c);color:#fff;padding:24px 16px 20px}
+header .w,main{max-width:900px;margin:0 auto}
+header h1{margin:0;font-size:1.6rem;font-weight:900}
+header p{margin:4px 0 0;opacity:.92}
+main{padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;overflow-x:auto}
+h2{font-size:1.2rem;margin:0 0 8px;color:var(--accent)}
+h3{font-size:1.02rem;margin:14px 0 4px}
+table{border-collapse:collapse;width:100%;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:.93rem;vertical-align:middle}
+th{color:var(--ink-2);font-weight:700;background:#fafafa}
+.formula{font-family:var(--mono);background:#fff7ed;border-left:3px solid var(--accent);padding:10px 14px;border-radius:6px;font-size:.92rem;overflow-x:auto}
+.warn{background:#fffbeb;border-left:3px solid var(--warn);padding:10px 14px;border-radius:6px}
+.tip{background:#f0fdfa;border-left:3px solid var(--accent-2);padding:10px 14px;border-radius:6px}
+ol li,ul li{margin:4px 0}
+input[type=text],input[type=number],textarea{font:inherit;font-size:.95rem;border:none;border-bottom:1.5px solid #94a3b8;background:#fffdf8;padding:2px 4px;width:100%;min-width:60px}
+input.s{width:90px}
+textarea{border:1.5px solid #cbd5e1;border-radius:6px;min-height:70px;resize:vertical}
+.out{font-family:var(--mono);font-weight:700;color:var(--accent-2)}
+.row{display:flex;flex-wrap:wrap;gap:12px 24px}
+.row label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns button,.btns a{background:var(--accent);color:#fff;border:none;text-decoration:none;border-radius:8px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btns .ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.muted{color:var(--ink-3);font-size:.88rem}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid #0002}
+@media print{
+  body{background:#fff;font-size:10.5pt;line-height:1.5}
+  header{background:none;color:#000;padding:0 0 6px;border-bottom:2px solid #000}
+  .card{border:none;padding:4px 0;margin:0 0 8px;break-inside:avoid}
+  .noprint{display:none}
+  input,textarea{background:#fff}
+  .pb{break-before:page}
+  @page{size:A4;margin:13mm}
+}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <h1>色素干擾滴定：酚酞看得到終點嗎？</h1>
+  <p>五專 · 食品分析實驗 · 黃色六號染色醋 · 酚酞目視 vs pH 電位滴定（dTrite）</p>
+</div></header>
+<main>
+
+<div class="card noprint">
+  <div class="btns">
+    <button onclick="window.print()">🖨 列印學習單</button>
+    <button class="ghost" onclick="saveLocal()">💾 暫存在這台裝置</button>
+    <button class="ghost" onclick="if(confirm('清除本頁所有填寫內容？'))clearAll()">清除</button>
+    <a class="ghost" href="ph_titration_5yr.html">電位滴定講義</a>
+    <a class="ghost" href="ph_titration_record.xlsx" download>⬇ 紀錄表（Excel）</a>
+  </div>
+  <p class="muted">在手機或電腦上填寫會自動計算酸度；也可以印出來手寫。按「暫存」後重新整理頁面，內容還在。</p>
+</div>
+
+<div class="card">
+  <div class="row">
+    <label>組別 <input type="text" class="s" data-k="grp"></label>
+    <label>姓名／學號 <input type="text" data-k="names" style="width:320px"></label>
+    <label>日期 <input type="text" class="s" data-k="date"></label>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <label>醋樣品 <input type="text" class="s" data-k="sample" placeholder="例：白醋"></label>
+    <label>NaOH 濃度 N <input type="number" step="0.0001" class="s" data-k="N" placeholder="0.1067"></label>
+    <label>本組加入的黃色六號原液 <input type="number" step="0.1" class="s" data-k="dyeml"> mL</label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>今天要回答的問題</h2>
+  <p>食品裡常有顏色（焦糖色的烏醋、果汁、加了色素的飲料）。酚酞終點是「淡粉紅」，如果樣品本身是橘色，你還看得出終點嗎？看錯的話，結果會差多少？pH 計能不能救回來？</p>
+  <h3>① 上課前先預測（寫下來，下課前對答案）</h3>
+  <table>
+    <tr><th style="width:38%">問題</th><th>我的預測</th></tr>
+    <tr><td>橘色（黃六）醋加酚酞，到終點時會變成什麼顏色？</td><td><input type="text" data-k="p1"></td></tr>
+    <tr><td>染色醋用酚酞滴，NaOH 體積會比無色醋「多、少、一樣」？為什麼？</td><td><input type="text" data-k="p2"></td></tr>
+    <tr><td>用 pH 計滴染色醋，結果會不會受顏色影響？</td><td><input type="text" data-k="p3"></td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>原理：顏色怎麼「蓋掉」指示劑</h2>
+  <p>酚酞在 pH 8.2 以上變成粉紅色，因為它開始吸收<b>綠光（約 553 nm）</b>。我們看到的顏色，是溶液<b>沒被吸收</b>的光。</p>
+  <ul>
+    <li><b>樣品本身是紅色</b>：綠光早就被色素吸收掉了，再多一點酚酞的吸收，眼睛幾乎分不出來 → <b>終點被蓋掉</b>。</li>
+    <li><b>樣品是黃色／橘色</b>：色素吸收的是藍光，酚酞的粉紅會疊上去，變成「橘 → 橘紅」→ <b>看得到變化，但很難判斷是哪一滴</b>。</li>
+    <li><b>pH 計</b>只量 H⁺ 的活性，不看顏色 → 理論上完全不受色素影響。</li>
+  </ul>
+  <p class="muted">黃色六號（日落黃，Sunset Yellow FCF）是偶氮色素，在醋的酸性下穩定。它本身也有一個可解離的 –OH（pKa 約 10），所以 pH 超過 10 左右顏色可能偏紅——滴過頭時，你看到的變化可能是色素自己，不是酚酞。</p>
+</div>
+
+<div class="card">
+  <h2>試劑與配製</h2>
+  <table>
+    <tr><th>試劑</th><th>配法</th><th>誰配</th></tr>
+    <tr><td>黃色六號原液 1.00 g/L</td><td>秤 0.100 g（以純色素計；粉末純度不到 100% 要換算）溶於水，定容 100 mL</td><td>老師</td></tr>
+    <tr><td>無色稀釋醋</td><td>10.00 mL 醋 → 100 mL 容量瓶，加水定容</td><td>學生</td></tr>
+    <tr><td>染色稀釋醋</td><td>10.00 mL 醋 ＋ <b>黃色六號原液 ____ mL</b>（老師指定）→ 100 mL 容量瓶，加水定容</td><td>學生</td></tr>
+    <tr><td>酚酞</td><td>1% 乙醇溶液，每次 3 滴</td><td>現成</td></tr>
+  </table>
+  <div class="tip">色素是在<b>容量瓶裡</b>一起定容，所以不會改變醋的稀釋倍數，兩種稀釋醋的酸濃度完全一樣，差別只有顏色。
+  原液加 3.0 mL → 稀釋醋含色素 30 mg/L → 燒杯裡（25 mL ＋ 50 mL 水）約 10 mg/L。</div>
+</div>
+
+<div class="card">
+  <h2>步驟（三站輪流，每站約 40 分鐘）</h2>
+  <p>每次取樣都一樣：<b>25.00 mL 稀釋醋</b>（＝ 2.5 mL 原醋）到 150 mL 燒杯或錐形瓶，再加約 50 mL 去 CO₂ 水。</p>
+  <p>預期終點 V<sub>exp</sub> ≈ <input type="number" step="0.01" class="s" data-k="vexp"> mL（老師預試後公布）。
+    <span class="muted">V<sub>exp</sub> ＝ 酸度 × 2.5 ÷ 100 ÷ 60.05 × 1000 ÷ N</span></p>
+  <table>
+    <tr><th style="width:18%">站</th><th>樣品</th><th>怎麼做</th></tr>
+    <tr><td><b>站 1</b><br>玻璃滴定管</td><td>無色醋</td><td>酚酞 3 滴，滴到淡粉紅維持 30 秒。做 2 次（兩次相對差 ≤ 1.0%，否則做第 3 次）。這是<b>基準</b>。</td></tr>
+    <tr><td><b>站 2</b><br>玻璃滴定管</td><td>染色醋</td><td>酚酞 3 滴。旁邊放一杯<b>同樣的染色醋不加酚酞</b>當對照。每加一次 NaOH 都跟對照杯比。記下「我覺得變了」的體積和<b>信心分數</b>。做 2 次，由不同同學判斷。不確定就寫不確定，不要猜。</td></tr>
+    <tr><td><b>站 3</b><br>dTrite ＋ pH 計</td><td>染色醋<br>（<b>不加酚酞</b>）</td><td>照「醋的電位滴定講義」的步驟與加液步距：0 → V<sub>exp</sub>−3 每次 2 mL；→ V<sub>exp</sub>−1 每次 0.5 mL；V<sub>exp</sub>±1 每次 0.10 mL；之後每次 0.5 mL 到 pH 約 10.5。數據填進紀錄表。<b>同時觀察色素顏色</b>，填下面的顏色表。</td></tr>
+  </table>
+  <div class="warn">戴護目鏡。pH 電極沒在量時泡回 pH 7 緩衝液；色素不會傷電極，但每次結束都要用水沖乾淨。dTrite 補液、排氣照原講義，有氣泡舉手叫老師。</div>
+</div>
+
+<div class="card pb">
+  <h2>結果 A：站 1 無色醋＋酚酞（基準）</h2>
+  <table>
+    <tr><th>次</th><th>初讀 (mL)</th><th>末讀 (mL)</th><th>V (mL)</th><th>酸度 (g/100 mL)</th></tr>
+    <tr><td>1</td><td><input type="number" step="0.01" data-k="a1i"></td><td><input type="number" step="0.01" data-k="a1f"></td><td class="out" id="a1v"></td><td class="out" id="a1c"></td></tr>
+    <tr><td>2</td><td><input type="number" step="0.01" data-k="a2i"></td><td><input type="number" step="0.01" data-k="a2f"></td><td class="out" id="a2v"></td><td class="out" id="a2c"></td></tr>
+    <tr><td>3（需要時）</td><td><input type="number" step="0.01" data-k="a3i"></td><td><input type="number" step="0.01" data-k="a3f"></td><td class="out" id="a3v"></td><td class="out" id="a3c"></td></tr>
+  </table>
+  <p>平均 V<sub>無色</sub> ＝ <span class="out" id="aavg">____</span> mL；相對差 ＝ <span class="out" id="arel">____</span> %；平均酸度 ＝ <span class="out" id="aacid">____</span> g/100 mL</p>
+
+  <h2 style="margin-top:18px">結果 B：站 2 染色醋＋酚酞（目視）</h2>
+  <table>
+    <tr><th>次</th><th>判斷者</th><th>初讀</th><th>末讀</th><th>V (mL)</th><th>終點時的顏色（用自己的話）</th><th>信心<br>1 猜 · 2 大概 · 3 確定</th></tr>
+    <tr><td>1</td><td><input type="text" data-k="b1w"></td><td><input type="number" step="0.01" data-k="b1i"></td><td><input type="number" step="0.01" data-k="b1f"></td><td class="out" id="b1v"></td><td><input type="text" data-k="b1c"></td><td><input type="number" min="1" max="3" class="s" style="width:50px" data-k="b1s"></td></tr>
+    <tr><td>2</td><td><input type="text" data-k="b2w"></td><td><input type="number" step="0.01" data-k="b2i"></td><td><input type="number" step="0.01" data-k="b2f"></td><td class="out" id="b2v"></td><td><input type="text" data-k="b2c"></td><td><input type="number" min="1" max="3" class="s" style="width:50px" data-k="b2s"></td></tr>
+  </table>
+  <p>平均 V<sub>染色</sub> ＝ <span class="out" id="bavg">____</span> mL；與基準差 ΔV ＝ V<sub>染色</sub> − V<sub>無色</sub> ＝ <span class="out" id="bdv">____</span> mL（<span class="out" id="bdp">____</span> %）</p>
+
+  <h2 style="margin-top:18px">結果 C：站 3 染色醋＋pH 計</h2>
+  <p class="muted">跨過 pH 8.20 的前後兩點（兩點體積差必須 ≤ 0.20 mL）：</p>
+  <div class="row">
+    <label>V₁ <input type="number" step="0.01" class="s" data-k="c_v1"></label>
+    <label>pH₁ <input type="number" step="0.01" class="s" data-k="c_p1"></label>
+    <label>V₂ <input type="number" step="0.01" class="s" data-k="c_v2"></label>
+    <label>pH₂ <input type="number" step="0.01" class="s" data-k="c_p2"></label>
+  </div>
+  <div class="formula">V(8.20) ＝ V₁ ＋ (8.20 − pH₁) ÷ (pH₂ − pH₁) × (V₂ − V₁) ＝ <span class="out" id="cv82">____</span> mL</div>
+  <div class="row" style="margin-top:8px">
+    <label>V<sub>eq</sub>（ΔpH/ΔV 最大那段的中點）<input type="number" step="0.01" class="s" data-k="c_veq"> mL</label>
+    <label>當量點 pH ≈ <input type="number" step="0.01" class="s" data-k="c_pheq"></label>
+  </div>
+  <p>酸度（用 V<sub>eq</sub>）＝ <span class="out" id="cacid">____</span> g/100 mL；V<sub>eq</sub> − V<sub>無色</sub> ＝ <span class="out" id="cdv">____</span> mL</p>
+
+  <h3>色素顏色隨 pH 的變化（站 3 燒杯，沒有酚酞）</h3>
+  <table>
+    <tr><th>時機</th><th>pH</th><th>顏色（用自己的話）</th></tr>
+    <tr><td>起點 V = 0</td><td><input type="number" step="0.01" data-k="k1p"></td><td><input type="text" data-k="k1c"></td></tr>
+    <tr><td>pH 約 7</td><td><input type="number" step="0.01" data-k="k2p"></td><td><input type="text" data-k="k2c"></td></tr>
+    <tr><td>當量點附近（pH 8.5–9）</td><td><input type="number" step="0.01" data-k="k3p"></td><td><input type="text" data-k="k3c"></td></tr>
+    <tr><td>結束（pH 約 10.5）</td><td><input type="number" step="0.01" data-k="k4p"></td><td><input type="text" data-k="k4c"></td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>結果 D：全班彙整（抄黑板）</h2>
+  <p class="muted">老師讓各組加不同量的色素，全班一起看「顏色越深，誤差越大嗎？」</p>
+  <table>
+    <tr><th>組</th><th>色素原液 (mL)</th><th>V<sub>無色</sub> 酚酞</th><th>V<sub>染色</sub> 酚酞</th><th>ΔV 酚酞</th><th>V<sub>eq</sub> pH 計</th><th>平均信心</th></tr>
+    <tr><td>1</td><td><input data-k="d1a"></td><td><input data-k="d1b"></td><td><input data-k="d1c"></td><td><input data-k="d1d"></td><td><input data-k="d1e"></td><td><input data-k="d1f"></td></tr>
+    <tr><td>2</td><td><input data-k="d2a"></td><td><input data-k="d2b"></td><td><input data-k="d2c"></td><td><input data-k="d2d"></td><td><input data-k="d2e"></td><td><input data-k="d2f"></td></tr>
+    <tr><td>3</td><td><input data-k="d3a"></td><td><input data-k="d3b"></td><td><input data-k="d3c"></td><td><input data-k="d3d"></td><td><input data-k="d3e"></td><td><input data-k="d3f"></td></tr>
+    <tr><td>4</td><td><input data-k="d4a"></td><td><input data-k="d4b"></td><td><input data-k="d4c"></td><td><input data-k="d4d"></td><td><input data-k="d4e"></td><td><input data-k="d4f"></td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>討論題</h2>
+  <ol>
+    <li>站 2 的 ΔV 是正的還是負的？你覺得原因是什麼（看太晚？看太早？）<textarea data-k="q1"></textarea></li>
+    <li>站 3 的 V<sub>eq</sub> 跟站 1 的基準差多少？跟站 2 比，哪一個比較接近基準？這說明 pH 計有沒有受到顏色影響？<textarea data-k="q2"></textarea></li>
+    <li>站 3 燒杯滴到 pH 10.5 時，色素自己的顏色有沒有變？如果有，站 2 的同學「看到變色」時，看到的可能是什麼？<textarea data-k="q3"></textarea></li>
+    <li>前兩週的烏醋（11/24 測得 4.21 g/100 mL）本身是深褐色。用今天學到的，說明為什麼烏醋要用 pH 計判斷終點比較可靠。<textarea data-k="q4"></textarea></li>
+    <li>如果改用紅色六號、藍色一號或黃色四號染色，你預測哪一個最難看出酚酞終點？用「色素吸收什麼顏色的光」解釋。<textarea data-k="q5"></textarea></li>
+    <li>回頭看你上課前的三個預測，哪一個猜錯了？<textarea data-k="q6"></textarea></li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>算式</h2>
+  <div class="formula">酸度（g/100 mL，以醋酸計）＝ N × V × 60.05 ÷ 1000 ÷ 2.5 × 100<br>
+  2.5 ＝ 原醋 mL ＝ 10 × 25 ÷ 100<br>
+  相對差 ＝（最大 − 最小）÷ 平均 × 100%</div>
+  <p class="muted">今天不扣空白（V<sub>空白</sub> 以 0 計）；三站扣的都一樣，比較 ΔV 時會抵消。</p>
+</div>
+
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const inputs=[...document.querySelectorAll('[data-k]')];
+const num=k=>{const e=document.querySelector(`[data-k="${k}"]`);const v=parseFloat(e&&e.value);return isFinite(v)?v:null};
+const set=(id,v,d=2)=>{$('#'+id).textContent=(v==null||!isFinite(v))?'____':(Math.abs(v)<0.5*10**-d?0:v).toFixed(d)};
+function acid(V){const N=num('N');return (N&&V!=null)?N*V*60.05/1000/2.5*100:null}
+function vol(p){const i=num(p+'i'),f=num(p+'f');return(i!=null&&f!=null)?f-i:null}
+function calc(){
+  const a=['a1','a2','a3'].map(vol);
+  a.forEach((v,i)=>{set('a'+(i+1)+'v',v);set('a'+(i+1)+'c',acid(v),3)});
+  const av=a.filter(v=>v!=null),aAvg=av.length?av.reduce((s,x)=>s+x,0)/av.length:null;
+  set('aavg',aAvg);set('arel',av.length>1?(Math.max(...av)-Math.min(...av))/aAvg*100:null,2);set('aacid',acid(aAvg),3);
+  const b=['b1','b2'].map(vol);b.forEach((v,i)=>set('b'+(i+1)+'v',v));
+  const bv=b.filter(v=>v!=null),bAvg=bv.length?bv.reduce((s,x)=>s+x,0)/bv.length:null;
+  set('bavg',bAvg);set('bdv',(bAvg!=null&&aAvg!=null)?bAvg-aAvg:null);set('bdp',(bAvg!=null&&aAvg)?(bAvg-aAvg)/aAvg*100:null,1);
+  const v1=num('c_v1'),p1=num('c_p1'),v2=num('c_v2'),p2=num('c_p2');
+  set('cv82',(v1!=null&&v2!=null&&p1!=null&&p2!=null&&p2!==p1)?v1+(8.20-p1)/(p2-p1)*(v2-v1):null);
+  const veq=num('c_veq');set('cacid',acid(veq),3);set('cdv',(veq!=null&&aAvg!=null)?veq-aAvg:null);
+}
+const KEY='dye_titration_ws';
+function saveLocal(){const o={};inputs.forEach(e=>o[e.dataset.k]=e.value);localStorage.setItem(KEY,JSON.stringify(o));alert('已暫存在這台裝置')}
+function clearAll(){inputs.forEach(e=>e.value='');localStorage.removeItem(KEY);calc()}
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');inputs.forEach(e=>{if(o[e.dataset.k]!=null)e.value=o[e.dataset.k]})}catch(e){}
+inputs.forEach(e=>e.addEventListener('input',calc));calc();
+</script>
+</body>
+</html>
