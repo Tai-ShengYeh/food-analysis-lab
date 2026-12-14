@@ -576,7 +576,7 @@ if (STUDENT){
     var course = document.getElementById('course').value;
     var bad = null;
     function miss(el){ el.classList.add('miss'); if (!bad) bad = el; }
-    if (!/^[A-Z]?\d{6,10}$/.test(sid)) miss(document.getElementById('sid'));
+    if (!/^[A-Z]{0,2}\d{6,10}$/.test(sid)) miss(document.getElementById('sid'));
     if (!name) miss(document.getElementById('sname'));
     if (!course) miss(document.getElementById('course'));
     var items = DATA.map(function(d){
