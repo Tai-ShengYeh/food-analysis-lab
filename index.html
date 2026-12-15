@@ -173,6 +173,12 @@ W.forEach(w => {
     <div><h3>${t}</h3><p>${d}</p>${links.length ? `<div class="links">${links.join("")}</div>` : ""}</div>
     ${st}</div>`;
 });
+// 小測檢討
+html += `<div class="part">小測檢討</div>`;
+html += `<div class="wk" id="quiz1215">
+    <div class="n">12/15</div>
+    <div><h3>小測 B 卷第 2 題：超出檢量線範圍不能報告</h3><p>AI 說「計算無誤，可以報告」錯在哪？每一步都算對，卻忘了檢查樣品落在 5–50 μg/mL 範圍外；看圖判斷外插，動手試試要稀釋幾倍才落回範圍內</p><div class="links"><a class="main" href="labs/quiz1215_b2/slides.html">檢討投影片</a></div></div>
+    <span class="st ok">已上線</span></div>`;
 // 加開課：獨立的一堂（不佔週次）
 html += `<div class="part">加開課　獨立的一堂（可接在 W4 之後）</div>`;
 html += `<div class="wk" id="wx-vinegar">
