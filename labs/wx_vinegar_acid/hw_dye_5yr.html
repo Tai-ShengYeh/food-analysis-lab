@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>染色醋滴定作業</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script type="module" src="assess_firebase.js"></script>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--ink:#1e293b;--ink-2:#475569;--ink-3:#94a3b8;--line:#e2e8f0;--accent:#4f46e5;--accent-2:#db2777;--ok:#059669;--bad:#dc2626;--warn:#b45309;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans TC',sans-serif;font-size:17px;line-height:1.7}
+header{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:22px 16px 18px}
+header .w{max-width:860px;margin:0 auto}
+header h1{margin:0;font-size:1.5rem;font-weight:900}
+header p{margin:4px 0 0;opacity:.9;font-size:.92rem}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .w{max-width:860px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer;color:var(--ink-2)}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+nav button .d{margin-left:4px}
+main{max-width:860px;margin:0 auto;padding:18px 16px 80px}
+section.task{display:none}section.task.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px;margin-bottom:16px}
+h2{font-size:1.25rem;margin:0 0 4px}
+.sub{color:var(--ink-3);font-size:.85rem;margin-bottom:10px}
+.data{font-family:var(--mono);background:#eef2ff;border-radius:8px;padding:10px 14px;margin:10px 0;line-height:1.9}
+table{border-collapse:collapse;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:5px 12px;text-align:right;font-size:.95rem}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink-3);font-weight:400}
+.q{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.q .lab{font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+input[type=number],input[type=text],textarea{font:inherit;font-family:var(--mono);padding:8px 10px;border:2px solid var(--line);border-radius:8px;width:11em}
+textarea{width:100%;font-family:inherit;min-height:80px}
+input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.unit{color:var(--ink-3);font-size:.9rem}
+button.chk{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.sol{background:#fff;color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer;display:none}
+.fb{font-weight:700;font-size:.95rem}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.solbox{display:none;background:#fffbeb;border-left:3px solid var(--warn);padding:8px 12px;margin-top:8px;font-family:var(--mono);font-size:.9rem;white-space:pre-line}
+.opt{display:block;margin:4px 0;cursor:pointer}
+.opt input{margin-right:8px;accent-color:var(--accent)}
+.hint{color:var(--ink-2);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:.9rem;color:var(--ink-2)}
+.score{font-family:var(--mono);font-size:1.6rem;font-weight:700;color:var(--accent)}
+.lock{color:var(--ink-3)}
+.navbtns{display:flex;justify-content:space-between;margin-top:8px}
+.printbtn{position:absolute;right:16px;top:64px;background:#fff;color:var(--accent);border:none;border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+header .w{position:relative}
+#print{display:none}
+@media print{
+  body{background:#fff;font-size:11.5pt;line-height:1.55}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+  #print h1{font-size:15pt;margin:0 0 2px}
+  #print .meta{font-size:10pt;color:#444;margin-bottom:8px;border-bottom:1.5px solid #000;padding-bottom:4px}
+  #print .pt{break-inside:avoid;margin:10px 0 4px;border:1px solid #999;border-radius:6px;padding:6px 10px}
+  #print h2{font-size:12.5pt;margin:0 0 4px}
+  #print table{border-collapse:collapse;margin:4px 0}
+  #print th,#print td{border:1px solid #999;padding:2px 10px;font-size:10.5pt}
+  #print .pq{break-inside:avoid;margin-top:6px}
+  #print .work{border:1px dashed #aaa;height:2.6cm;margin:4px 0;border-radius:4px}
+  #print .work.tall{height:4.2cm}
+  #print .ans{margin:2px 0 6px}
+  #print .opt{display:block;margin:1px 0 1px 1em}
+  #print .lines div{border-bottom:1px solid #999;height:.9cm}
+  #print .hint,#print .formula{font-size:10pt;color:#333}
+  @page{size:A4;margin:14mm 14mm}
+}
+.navbtns button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <h1>染色醋滴定・作業</h1>
+  <p>五專 · 12/8–12/16 紅色六號染色醋 pH 電位滴定 · 每人數據不同（依學號產生）· 進度會自動保存</p>
+  <button class="printbtn" onclick="printMine()">🖨 列印我的題目</button>
+</div></header>
+<nav><div class="w" id="tabs"></div></nav>
+<main id="main"><div class="card lock">正在載入…（若一直沒出現學號視窗，請重新整理）</div></main>
+
+<script>
+// ───────── 工具 ─────────
+function cyrb(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);return h1>>>0}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const r2=x=>Math.round(x*100)/100, r4=x=>Math.round(x*1e4)/1e4, r5=x=>Math.round(x*1e5)/1e5;
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1))};
+const f=(x,d)=>x.toFixed(d);
+const CHAPTER='WX-VINEGAR-HW2';
+const QCRIT={3:[0.941,0.970],4:[0.765,0.829],5:[0.642,0.710],6:[0.560,0.625]};
+
+// ───────── 依學號產生變化題 ─────────
+function crossPts(R,Veq){
+  // 跨過 pH 8.20 的前後兩點（間距 0.02–0.10 mL），回傳 [V1,pH1,V2,pH2,V82]
+  for(let k=0;k<200;k++){
+    const V1=r2(Veq-(0.01+R()*0.05)), V2=r2(V1+0.02+R()*0.08);
+    const p1=r2(7.50+R()*0.62), p2=r2(8.35+R()*1.10);
+    if(V2<=V1||p1>=8.2||p2<=8.2)continue;
+    return [V1,p1,V2,p2,V1+(8.2-p1)/(p2-p1)*(V2-V1)];
+  }
+}
+function makeVariant(sid){
+  const R=mulberry(cyrb(sid+'|'+CHAPTER));
+  const v={seed:sid};
+  // A KHP 標定（整杯溶在 20 mL 水，全部滴）
+  v.m=r4(0.1900+R()*0.0400); v.mmol=v.m/204.22*1000;
+  v.A=crossPts(R,v.mmol/(0.095+R()*0.013)); v.NA=v.mmol/v.A[4];
+  // B 染色醋：10→100 mL，取 25 mL＋5.00 mL 色素液
+  v.NB=r4(0.0950+R()*0.0120);
+  v.B=crossPts(R,(4.5+R()*2.5)*2.5/100*1000/60.05/v.NB);
+  // C 兩次滴定，一次步距合格、一次一步跨過 8.20
+  const Vc=v.B[4]+(R()-0.5)*0.3;
+  const good=crossPts(R,Vc);
+  const g1=r2(Vc-(0.3+R()*0.6)), bad=[g1,r2(6.6+R()*0.6),r2(g1+0.45+R()*0.6),r2(9.6+R()*0.8)];
+  v.Cgood=R()<0.5?0:1; v.C=v.Cgood===0?[good.slice(0,4),bad]:[bad,good.slice(0,4)];
+  // D Dixon Q（n＝6，95% 臨界值 0.625）
+  for(let k=0;k<800;k++){
+    const base=6.2+R()*0.6, s=0.03+R()*0.05, rej=R()<0.5, below=R()<0.5;
+    const cl=[0,1,2,3,4].map(()=>r2(base+(R()-0.5)*2*s));
+    const R0=Math.max(...cl)-Math.min(...cl); if(R0<0.04)continue;
+    const Qt=rej?0.70+R()*0.18:0.30+R()*0.22, g=Qt*R0/(1-Qt);
+    const sus=r2(below?Math.min(...cl)-g:Math.max(...cl)+g);
+    const all=[...cl,sus], srt=[...all].sort((a,b)=>a-b), range=srt[5]-srt[0];
+    if(range<=0)continue;
+    const gLo=srt[1]-srt[0], gHi=srt[5]-srt[4];
+    const big=Math.max(gLo,gHi), small=Math.min(gLo,gHi);
+    if(big<2*small+0.01)continue;
+    const Q=big/range; if(Math.abs(Q-0.625)<0.05)continue;
+    v.sus=gHi>gLo?srt[5]:srt[0];
+    v.D=all.map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    v.Q=Q; v.drop=Q>0.625; break;
+  }
+  return v;
+}
+
+// ───────── 題目定義 ─────────
+function buildTasks(v){
+  const rel=(e,t)=>x=>Math.abs(x-e)/Math.abs(e)<=t;
+  const abs=(e,t)=>x=>Math.abs(x-e)<=t;
+  const [a1,ap1,a2,ap2,aV]=v.A, [b1,bp1,b2,bp2,bV]=v.B;
+  const acidB=v.NB*bV*60.05/1000/2.5*100;
+  const keep=v.drop?v.D.filter(x=>x!==v.sus):v.D, mD=mean(keep);
+  const ptTable=(rows)=>`<table><tr><th>NaOH 累計 (mL)</th><th>pH</th></tr>${rows.map(([x,p])=>`<tr><td>${f(x,2)}</td><td>${f(p,2)}</td></tr>`).join('')}</table>`;
+  const interp=(V1,p1,V2,p2,V)=>`V(8.20) = ${f(V1,2)} + (8.20 − ${f(p1,2)}) ÷ (${f(p2,2)} − ${f(p1,2)}) × (${f(V2,2)} − ${f(V1,2)})\n= ${f(V1,2)} + ${f((8.2-p1)/(p2-p1),4)} × ${f(V2-V1,2)} = ${f(V,3)} mL`;
+  const NLAB=0.1025, Vlab=5*2.5/100/60.05*1000/NLAB;
+  return [
+  {id:'A',title:'A｜KHP 標定（看 pH 找終點）',time:'約 12 分',intro:`
+    <p>KHP（204.22 g/mol）秤 <b>${f(v.m,4)} g</b>，整杯溶在約 20 mL 水，<b>全部</b>用 NaOH 滴定，pH 計記錄。KHP 與 NaOH 1:1。</p>
+    <p>接近終點時，跨過 pH 8.20 的前後兩點：</p>${ptTable([[a1,ap1],[a2,ap2]])}
+    <p class="formula">V(8.20) = V₁ + (8.20 − pH₁) ÷ (pH₂ − pH₁) × (V₂ − V₁)</p>`,
+   qs:[
+    {id:'A1',lab:'A1. 用內插法算 V(8.20)（2 位小數）',unit:'mL',ok:abs(aV,0.012),sol:interp(a1,ap1,a2,ap2,aV)},
+    {id:'A2',lab:'A2. NaOH 的 N = ？（4 位小數）',unit:'M',ok:rel(v.NA,0.003),
+     sol:`KHP = ${f(v.m,4)} ÷ 204.22 × 1000 = ${f(v.mmol,4)} mmol\nN = ${f(v.mmol,4)} ÷ ${f(aV,3)} = ${f(v.NA,4)} M`}]},
+  {id:'B',title:'B｜染色醋的酸度',time:'約 12 分',intro:`
+    <p>10.00 mL 醋定容 100 mL；取 <b>25.00 mL</b> 稀釋醋到 100 mL 燒杯，再加 <b>5.00 mL 紅色六號色素液</b>，用 N = <b>${f(v.NB,4)} M</b> 的 NaOH 滴定，pH 計記錄。醋酸 60.05 g/mol。</p>
+    <p>跨過 pH 8.20 的前後兩點：</p>${ptTable([[b1,bp1],[b2,bp2]])}`,
+   qs:[
+    {id:'B1',lab:'B1. 這一杯裡有幾 mL 原醋？',unit:'mL',ok:abs(2.5,0.01),
+     sol:'10 × 25 ÷ 100 = 2.5 mL。\n5 mL 色素液裡沒有醋酸，不能算進去（填 30 mL 會變成 3.0 mL，酸度低估 17%）。'},
+    {id:'B2',lab:'B2. V(8.20)（2 位小數）',unit:'mL',ok:abs(bV,0.012),sol:interp(b1,bp1,b2,bp2,bV)},
+    {id:'B3',lab:'B3. 酸度（g/100 mL，以醋酸計，2 位小數）',unit:'g/100 mL',ok:rel(acidB,0.005),
+     sol:`醋酸 = ${f(v.NB,4)} × ${f(bV,3)} = ${f(v.NB*bV,4)} mmol\n× 60.05 ÷ 1000 = ${f(v.NB*bV*60.05/1000,4)} g\n÷ 2.5 mL × 100 = ${f(acidB,3)} g/100 mL`}]},
+  {id:'C',title:'C｜步距：這次能用嗎？',time:'約 8 分',intro:`
+    <p>同一瓶染色醋滴了兩次，下面是各自跨過 pH 8.20 的前後兩點。規則：<b>兩點體積差必須 ≤ 0.20 mL</b>，否則 V(8.20) 作廢。</p>
+    <div style="display:flex;gap:24px;flex-wrap:wrap">${v.C.map((c,i)=>`<div><b>第 ${i+1} 次</b>${ptTable([[c[0],c[1]],[c[2],c[3]]])}</div>`).join('')}</div>`,
+   qs:[
+    {id:'C1',lab:'C1. 哪一次的 V(8.20) 可以用？',type:'mc',opts:['第 1 次','第 2 次','兩次都可以','兩次都作廢'],ans:v.Cgood,
+     sol:v.C.map((c,i)=>`第 ${i+1} 次：${f(c[2],2)} − ${f(c[0],2)} = ${f(c[2]-c[0],2)} mL ${c[2]-c[0]<=0.2?'≤ 0.20 → 可以用':'> 0.20 → 作廢'}`).join('\n')},
+    {id:'C2',lab:'C2. 作廢的那一次，下次應該怎麼加 NaOH？',type:'mc',
+     opts:['照預期體積 V_exp 決定，到 V_exp 就開始慢加','看 pH：pH 開始快速上升（例如每 0.5 mL 升超過 0.2）就改成 0.05–0.10 mL 一次','一律每次加 1 mL，比較省時間','滴過頭沒關係，最後用平均就好'],ans:1,
+     sol:'步距要看 pH 變化決定，不是看預期體積。12/8 第 1 組照標示算的 19.5 mL 準備慢加，結果終點在 26 mL，一步跨過 8.20 而作廢；第 2 次看 pH 改成 0.02–0.11 mL 一次，兩點差只有 0.02。'}]},
+  {id:'D',title:'D｜Q 檢定（n = 6）',time:'約 12 分',intro:`
+    <p>六組滴同一瓶醋，算出的酸度（g/100 mL）：<span class="data" style="display:inline-block;padding:4px 10px">${v.D.map(x=>f(x,2)).join('、')}</span></p>
+    <p class="formula">Q = |可疑值 − 最接近的值| ÷（最大值 − 最小值）　Q &gt; 臨界值 → 統計上可以剔除</p>
+    <table><tr><th>n</th><th>90%</th><th>95%</th><th>99%</th></tr><tr><td>6</td><td>0.560</td><td>0.625</td><td>0.740</td></tr></table>
+    <p class="hint">本題用 95% 信心水準。</p>`,
+   qs:[
+    {id:'D1',lab:'D1. 可疑值的 Q = ？（3 位小數）',unit:'',ok:abs(v.Q,0.01),
+     sol:(()=>{const s=[...v.D].sort((a,b)=>a-b);const below=v.sus===s[0];const near=below?s[1]:s[4];return `排序：${s.map(x=>f(x,2)).join('、')}\n可疑值 ${f(v.sus,2)}，最接近的值 ${f(near,2)}\nQ = |${f(v.sus,2)} − ${f(near,2)}| ÷ (${f(s[5],2)} − ${f(s[0],2)}) = ${f(v.Q,3)}`})()},
+    {id:'D2',lab:'D2. 95% 下，可疑值要保留還是剔除？',type:'mc',opts:['保留','剔除'],ans:v.drop?1:0,
+     sol:`Q = ${f(v.Q,3)} ${v.drop?'>':'<'} 0.625 → ${v.drop?'統計上可以剔除':'要保留'}`},
+    {id:'D3',lab:'D3. 依 D2 的決定，這瓶醋的平均酸度 = ？（2 位小數）',unit:'g/100 mL',ok:abs(mD,0.006),
+     sol:`${v.drop?'剔除 '+f(v.sus,2)+' 後 5 個':'6 個全部'}平均 = ${f(mD,3)} g/100 mL`}]},
+  {id:'E',title:'E｜判讀我們的真實數據',time:'約 10 分',intro:`
+    <p>這一段全班題目相同，用的是 12/8–12/16 的實測數據（<a href="results_dye_5yr.html" target="_blank">結果頁</a>）。KHP 0.2133 g → N = 0.1025 M；醋標示酸度 5%。</p>`,
+   qs:[
+    {id:'E1',lab:'E1. 如果醋真的是 5%，用 N = 0.1025、2.5 mL 原醋，預期終點是幾 mL？（2 位小數）',unit:'mL',ok:abs(Vlab,0.05),
+     sol:`5 × 2.5 ÷ 100 = 0.125 g 醋酸\n÷ 60.05 × 1000 = 2.0816 mmol\n÷ 0.1025 = ${f(Vlab,2)} mL\n實際六杯在 24.2–26.7 mL。`},
+    {id:'E2',lab:'E2. 12/8 我們猜「NaOH 放久變稀」。KHP 標定得到 0.1025（舊值 0.1067）。最合理的結論是？',type:'mc',
+     opts:['NaOH 變稀很多，醋其實就是 5%','NaOH 只差約 4%，醋本身比標示酸（約 6.5%）','pH 計壞了，數據都不能用','紅色色素讓 pH 計讀錯'],ans:1,
+     sol:'0.1025 只比 0.1067 低 4%，不足以解釋 26 vs 20 mL 的差距；三天、三組各自稀釋都得到 6.4–6.6，所以是醋本身比標示酸。'},
+    {id:'E3',lab:'E3. 第 3 組 5.97，其他五杯 6.40–6.57，Q = 0.72 > 0.625。最好的做法是？',type:'mc',
+     opts:['直接刪掉，因為 Q 大於臨界值','保留，因為曲線很平順','統計上可剔除，但要先查取樣紀錄找原因、寫進報告；找不到原因就保留並再做一次','六杯平均就好，不用管'],ans:2,
+     sol:'統計只說「很不尋常」。第 3 組體積只有別組的 92%，像是取樣少了 8%（吸量管沒吸足、定容超線）。有找得到的原因才排除，而且要寫進報告。'},
+    {id:'E4',lab:'E4. 為什麼紅色醋用 pH 計判斷終點不受影響？',type:'mc',
+     opts:['pH 電極量的是 H⁺，不看顏色','紅色六號不吸收可見光','色素被 NaOH 分解了','pH 計有自動扣除顏色的功能'],ans:0,
+     sol:'玻璃電極量的是溶液中 H⁺ 的活性，和顏色無關。酚酞要靠眼睛看粉紅色，紅色背景會把它蓋掉。'},
+    {id:'E5',lab:'E5. 有同學在紀錄表的「取樣稀釋液」填了 30 mL（把 5 mL 色素液也算進去）。算出的酸度會偏低幾 %？（1 位小數）',unit:'%',ok:abs(16.7,0.3),
+     sol:'原醋被算成 10 × 30 ÷ 100 = 3.0 mL（應為 2.5 mL）\n酸度 × 2.5/3.0 = 0.833 → 偏低 16.7 %'}]},
+  {id:'F',title:'F｜一句話反思',time:'約 5 分',intro:`<p>不計分，但老師會看。</p>`,
+   qs:[{id:'F1',type:'text',lab:'用一句話說明：為什麼「標示」和「實測」不一樣時，要先標定 NaOH 再下結論？哪一題你最不確定？'}]}
+  ];
+}
+
+// ───────── 狀態 ─────────
+let SID=null, V=null, TASKS=null, ST=null, cur='A';
+const key=()=>'hwdye_5yr_'+SID;
+function load(){try{ST=JSON.parse(localStorage.getItem(key()))||{}}catch(e){ST={}}ST.q=ST.q||{};ST.tab=ST.tab||'A'}
+function save(){try{localStorage.setItem(key(),JSON.stringify(ST))}catch(e){}}
+function qs(id){return ST.q[id]||(ST.q[id]={tries:0,done:false,first:null,val:null})}
+function log(o){try{window.AssessFB&&window.AssessFB.log(o)}catch(e){}}
+
+// ───────── 畫面 ─────────
+function graded(){return TASKS.flatMap(t=>t.qs).filter(q=>q.type!=='text')}
+function taskDone(t){return t.qs.every(q=>q.type==='text'?qs(q.id).done:qs(q.id).done)}
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=TASKS.map(t=>`<button class="${t.id===cur?'on':''}" onclick="go('${t.id}')">${t.id}<span class="d">${taskDone(t)?'✅':''}</span></button>`).join('')+
+    `<button class="${cur==='S'?'on':''}" onclick="go('S')">成績</button>`;
+}
+function inputHTML(q){
+  const s=qs(q.id);
+  if(q.type==='mc'||q.type==='ms'){const t=q.type==='mc'?'radio':'checkbox';
+    return q.opts.map((o,i)=>`<label class="opt"><input type="${t}" name="${q.id}" value="${i}" ${(Array.isArray(s.val)?s.val.includes(i):s.val===i)?'checked':''} ${s.done?'disabled':''}>${o}</label>`).join('')}
+  if(q.type==='text')return `<textarea id="in-${q.id}" ${s.done?'disabled':''}>${s.val||''}</textarea>`;
+  return `<input type="number" step="any" id="in-${q.id}" value="${s.val??''}" ${s.done?'disabled':''}> <span class="unit">${q.unit||''}</span>`;
+}
+function renderTask(t){
+  return `<section class="task on"><div class="card"><h2>${t.title}</h2><div class="sub">${t.time}</div>${t.intro}
+  ${t.qs.map(q=>{const s=qs(q.id);return `<div class="q"><div class="lab">${q.lab}</div><div class="row">${inputHTML(q)}</div>
+    <div class="row"><button class="chk" onclick="check('${q.id}')" ${s.done?'style="display:none"':''}>${q.type==='text'?'送出':'檢查'}</button>
+    <span class="fb ${s.done?'ok':''}" id="fb-${q.id}">${s.done?(q.type==='text'?'已送出 ✓':'答對 ✓'+(s.first?'（一次就對）':`（第 ${s.tries} 次答對）`)):''}</span>
+    ${q.sol?`<button class="sol" id="sb-${q.id}" onclick="document.getElementById('sl-${q.id}').style.display='block'" ${(s.tries>=2||s.done)?'style="display:inline-block"':''}>看解法</button>`:''}</div>
+    ${q.sol?`<div class="solbox" id="sl-${q.id}">${q.sol}</div>`:''}</div>`}).join('')}
+  </div><div class="navbtns"><button onclick="step(-1)">← 上一段</button><button onclick="step(1)">下一段 →</button></div></section>`;
+}
+function renderScore(){
+  const g=graded(), done=g.filter(q=>qs(q.id).done).length, first=g.filter(q=>qs(q.id).first).length;
+  return `<section class="task on"><div class="card"><h2>你的進度</h2>
+  <p>學號 <b>${SID}</b>　·　完成 <span class="score">${done}</span> / ${g.length} 題　·　一次就答對 <span class="score">${first}</span> 題</p>
+  <table><tr><th>段落</th><th>完成</th><th>一次答對</th></tr>${TASKS.filter(t=>t.id!=='F').map(t=>{const q=t.qs;return `<tr><td>${t.title}</td><td>${q.filter(x=>qs(x.id).done).length}/${q.length}</td><td>${q.filter(x=>qs(x.id).first).length}</td></tr>`}).join('')}</table>
+  <p class="hint">「一次答對」才是老師看的學習成效；答錯沒關係，看完解法再算一次。</p>
+  <p><button class="chk" onclick="printMine()">🖨 列印我的題目（紙本計算紙）</button></p></div></section>`;
+}
+function render(){renderTabs();document.getElementById('main').innerHTML=cur==='S'?renderScore():renderTask(TASKS.find(t=>t.id===cur));window.scrollTo(0,0)}
+function go(id){cur=id;ST.tab=id;save();render()}
+function step(d){const ids=[...TASKS.map(t=>t.id),'S'];go(ids[Math.max(0,Math.min(ids.length-1,ids.indexOf(cur)+d))])}
+
+function check(id){
+  const q=TASKS.flatMap(t=>t.qs).find(x=>x.id===id), s=qs(id), fb=document.getElementById('fb-'+id);
+  let val, ok;
+  if(q.type==='text'){val=document.getElementById('in-'+id).value.trim();if(val.length<4){fb.className='fb bad';fb.textContent='請多寫一點';return}
+    s.val=val;s.done=true;save();log({event_type:'self_check',question_id:id,qtype:'text',detail:{text:val}});render();return}
+  if(q.type==='mc'){const c=document.querySelector(`input[name="${id}"]:checked`);if(!c){fb.className='fb bad';fb.textContent='請先選一個';return}val=+c.value;ok=val===q.ans}
+  else if(q.type==='ms'){val=[...document.querySelectorAll(`input[name="${id}"]:checked`)].map(c=>+c.value);if(!val.length){fb.className='fb bad';fb.textContent='請至少選一個';return}
+    ok=val.length===q.ans.length&&q.ans.every(a=>val.includes(a))}
+  else{const raw=document.getElementById('in-'+id).value;if(raw===''){fb.className='fb bad';fb.textContent='請先填數字';return}val=+raw;ok=q.ok(val)}
+  s.tries++;s.val=val;if(s.tries===1)s.first=ok;if(ok)s.done=true;save();
+  log({event_type:'answer',question_id:id,is_correct:ok,attempts:s.tries,qtype:q.type||'num',topic:'染色醋滴定',detail:{given:val,first:s.first,variant:{m:V.m,A:V.A,NB:V.NB,B:V.B,C:V.C,D:V.D}}});
+  if(ok){render();
+    if(graded().every(x=>qs(x.id).done)&&!ST.completed){ST.completed=true;save();
+      log({event_type:'attempt_complete',final_score:graded().filter(x=>qs(x.id).first).length,total:graded().length})}}
+  else{fb.className='fb bad';fb.textContent=`再想想（第 ${s.tries} 次）`;if(s.tries>=2)document.getElementById('sb-'+id).style.display='inline-block'}
+}
+
+// ───────── 列印我的題目（同一學號＝同一組數據；不印答案）─────────
+function printMine(){
+  if(!TASKS)return;
+  const stripTags=h=>h.replace(/<span class="data"[^>]*>/g,'<b>').replace(/<\/span>/g,'</b>');
+  const body=TASKS.map(t=>`<div class="pt"><h2>${t.title}</h2>${stripTags(t.intro)}
+    ${t.qs.map(q=>`<div class="pq"><div><b>${q.lab}</b></div>${
+      q.type==='mc'||q.type==='ms'?q.opts.map(o=>`<span class="opt">☐ ${o}</span>`).join('')+(q.type==='ms'?'<div class="hint">（複選）</div>':'')
+      :q.type==='text'?'<div class="lines"><div></div><div></div><div></div></div>'
+      :`<div class="work ${/A1|B2|D1/.test(q.id)?'tall':''}"></div><div class="ans">答案：＿＿＿＿＿＿＿＿ ${q.unit||''}</div>`}</div>`).join('')}</div>`).join('');
+  let el=document.getElementById('print');
+  if(!el){el=document.createElement('div');el.id='print';document.body.appendChild(el)}
+  el.innerHTML=`<h1>染色醋滴定・作業（紙本）</h1>
+    <div class="meta">學號：<b>${SID}</b>　姓名：＿＿＿＿＿＿＿＿　日期：＿＿＿＿＿　｜　這份數據依你的學號產生，和網頁版相同；算式寫在虛線框，答案可再輸入網頁檢查。</div>${body}`;
+  log({event_type:'self_check',question_id:'PRINT',qtype:'print'});
+  setTimeout(()=>window.print(),50);
+}
+
+// ───────── 啟動 ─────────
+async function start(){
+  for(let i=0;i<50&&!window.AssessFB;i++)await new Promise(r=>setTimeout(r,100));
+  if(window.AssessFB){await window.AssessFB.init({chapter:CHAPTER,game:'homework'});SID=window.AssessFB.getStudentId()}
+  if(!SID){SID=prompt('請輸入學號（無法連線，作答只存在這台裝置）')||'guest'}
+  V=makeVariant(SID.toUpperCase());TASKS=buildTasks(V);load();cur=ST.tab;
+  if(!ST.started){ST.started=true;save();log({event_type:'session_start',detail:{variant:{m:V.m,A:V.A,NB:V.NB,B:V.B,C:V.C,D:V.D}}})}
+  render();
+}
+start();
+</script>
+</body>
+</html>
