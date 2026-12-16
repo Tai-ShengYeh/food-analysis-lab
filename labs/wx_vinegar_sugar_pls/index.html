@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>醋＋糖 NIR：PLS 醋酸定量分析工具</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #ffffff; --bg: #f6f8fa; --line: #d9dee4; --grid: #eceff2;
+    --text-primary: #191919; --text-secondary: #666666;
+    --series-1: #257de0; --series-2: #f47230;
+    --seq-1: #84b9f3; --seq-2: #338ced; --seq-3: #1b64be; --seq-4: #0e3d7e;
+    --accent: #2370cd; --warn: #b54708; --good-bg: #e8f5ec; --warn-bg: #fff4e5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text-primary);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; line-height: 1.6; }
+  header { background: var(--surface-1); border-bottom: 1px solid var(--line); padding: 14px 20px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 2px 0 0; color: var(--text-secondary); font-size: 14px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+  section.step { background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  section.step.locked { opacity: .45; pointer-events: none; }
+  h2 { font-size: 18px; margin: 0 0 6px; }
+  h2 .n { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff;
+    text-align: center; font-size: 15px; line-height: 26px; margin-right: 6px; }
+  .why { color: var(--text-secondary); font-size: 14px; margin: 0 0 10px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  button, select, input[type=number] { font: inherit; font-size: 15px; }
+  button { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button.ghost { background: #fff; color: var(--accent); }
+  select, input[type=number] { padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; }
+  input[type=number] { width: 90px; }
+  .msg { padding: 8px 12px; border-radius: 8px; font-size: 14px; margin: 8px 0; white-space: pre-wrap; }
+  .msg.ok { background: var(--good-bg); } .msg.warn { background: var(--warn-bg); color: var(--warn); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .chart { width: 100%; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .cap { font-size: 14px; font-weight: bold; margin-bottom: 2px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin: 2px 0 4px; }
+  .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+  .legend i.dot { width: 9px; height: 9px; border-radius: 50%; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  th, td { border-bottom: 1px solid var(--grid); padding: 5px 8px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: var(--bg); font-weight: bold; }
+  td.bad { color: var(--warn); font-weight: bold; }
+  .q { background: #f0f5fb; border-left: 4px solid var(--accent); padding: 8px 12px; margin: 10px 0 0; font-size: 15px; }
+  .small { font-size: 13px; color: var(--text-secondary); }
+  label.file { display: inline-flex; gap: 6px; align-items: center; border: 1px dashed var(--line); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  label.file input { max-width: 220px; }
+</style>
+</head>
+<body class="viz-root">
+<header>
+  <h1>醋＋糖 NIR：PLS 醋酸定量分析工具</h1>
+  <p>第 2 週電腦教室用｜模型 A（只用無糖）vs 模型 B（含糖）｜分組交叉驗證｜測試集只預測一次</p>
+</header>
+<main>
+
+<section class="step" id="s1">
+  <h2><span class="n">1</span>載入數據</h2>
+  <p class="why">光譜檔：第一欄是樣品名（C01_1、C01_2、C01_3 是同一瓶的 3 次裝樣），其餘欄名是波長。主表：老師給的學生版主表（測試集真值是「盲樣」）。對照水（W01…）會自動略過。</p>
+  <div class="row">
+    <label class="file">光譜 CSV <input type="file" id="fSpec" accept=".csv,text/csv"></label>
+    <label class="file">主表 CSV <input type="file" id="fRef" accept=".csv,text/csv"></label>
+    <button class="ghost" id="btnDemo">或：載入模擬數據練習</button>
+  </div>
+  <div id="loadMsg"></div>
+  <div class="chart" id="cRaw"></div>
+  <p class="q" id="q1" hidden>想一想：同樣醋酸濃度下，糖越多，光譜哪幾段跟著變？這幾段跟醋酸的吸收有沒有重疊？</p>
+</section>
+
+<section class="step locked" id="s2">
+  <h2><span class="n">2</span>前處理與波長範圍</h2>
+  <p class="why">SNV 消掉裝樣造成的整體高低差；一階導數（SG）消掉基線位移、讓重疊的峰分開。改這裡，後面的模型都會重算。</p>
+  <div class="row">
+    <span>前處理 <select id="selPrep">
+      <option value="none">不處理</option><option value="SNV" selected>SNV</option>
+      <option value="SG">一階導數（SG）</option><option value="SNV+SG">SNV＋一階導數</option></select></span>
+    <span>波長 <input type="number" id="wlMin" step="1"> ～ <input type="number" id="wlMax" step="1"> nm</span>
+  </div>
+  <div class="chart" id="cPrep"></div>
+</section>
+
+<section class="step locked" id="s3">
+  <h2><span class="n">3</span>用交叉驗證選 LV 數</h2>
+  <p class="why">校正集按「配製組別」分折：每次拿掉一整組的瓶子當驗證，其餘建模。同一瓶的 3 次掃描一定在同一折。<b>測試集完全不參與</b>。</p>
+  <div class="grid2">
+    <div class="chart" id="cCvA"></div>
+    <div class="chart" id="cCvB"></div>
+  </div>
+  <div class="row">
+    <span>模型 A 用 <select id="lvA"></select> 個 LV</span>
+    <span>模型 B 用 <select id="lvB"></select> 個 LV</span>
+    <span class="small">預設選 RMSECV 最小的；RMSECV 只差一點時，LV 少的比較穩。</span>
+  </div>
+  <div id="cvTable"></div>
+  <div class="row"><label><input type="checkbox" id="chkLeak"> 錯誤示範：改成「逐筆隨機分 5 折」（同一瓶的 3 次掃描會被拆到訓練和驗證兩邊）</label></div>
+  <div id="leakMsg"></div>
+  <p class="q">想一想：模型 A 只有 4 瓶，它的 RMSECV 看起來好不好？這個數字能代表它預測含糖醋的能力嗎？</p>
+</section>
+
+<section class="step locked" id="s4">
+  <h2><span class="n">4</span>先用校正瓶檢查：糖會不會讓模型 A 失準？</h2>
+  <p class="why">模型 A 沒看過其他 12 瓶含糖的校正瓶，可以直接拿來考它（真值已知）。模型 B 的點是交叉驗證預測（那一組被拿掉時的預測）。</p>
+  <div class="chart" id="cSugar"></div>
+  <div id="sugarMsg"></div>
+  <p class="q">想一想：誤差跟糖濃度有沒有關係？斜率代表什麼？為什麼模型 B 沒有這個斜率？</p>
+</section>
+
+<section class="step locked" id="s5">
+  <h2><span class="n">5</span>鎖定模型，預測測試集</h2>
+  <p class="why">前面都決定好了才按。每按一次都會記錄在匯出檔裡（老師看得到你預測了幾次）。測試瓶的真值要等老師公布。</p>
+  <div class="row">
+    <button id="btnPredict">鎖定並預測測試集</button>
+    <span class="small" id="predCount"></span>
+  </div>
+  <div id="predTable"></div>
+  <div class="chart" id="cPred"></div>
+  <div class="row">
+    <button class="ghost" id="btnExport" disabled>下載我的預測（CSV）</button>
+    <label class="file">老師公布後：載入教師版主表 <input type="file" id="fTruth" accept=".csv,text/csv"></label>
+    <button class="ghost" id="btnDemoTruth" hidden>公布模擬真值</button>
+  </div>
+  <p class="q">想一想：哪幾瓶誤差最大？它們屬於哪一類（換糖種、外推、市售）？為什麼？</p>
+</section>
+
+<p class="small">PLS 計算沿用 W13 的 pls_math.js（NIPALS，X 與 y 自動標準化）。模擬數據由 make_sim.py 產生，只供練習。</p>
+</main>
+<script src="pls_math.js"></script>
+<script src="data/demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
