@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自動滴定：終點與酸度｜食品分析實驗 W4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f8;color:#15233f;font:1rem/1.65 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:980px;margin:auto;padding:24px 16px 48px}h1{line-height:1.15;font-size:clamp(2rem,6vw,3.3rem);margin:24px 0 12px}
+h2{margin-top:0;font-size:1.32rem}a{color:#1757a5}section{margin-top:18px;padding:clamp(16px,4vw,28px);background:white;border:1px solid #dbe4ef;border-radius:16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;color:#16477d;background:#e7f0fe;border:1px solid #a8c3e6;border-radius:8px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#174f91;color:white}canvas{width:100%;height:280px;display:block;margin:12px 0}
+output{display:block;padding:10px 14px;background:#e7f0fe;border-radius:8px;min-height:3rem}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{text-align:right;border-bottom:1px solid #dbe4ef;padding:4px 8px}
+input{font:inherit;width:8rem;padding:4px}summary{cursor:pointer;color:#1757a5}li+li{margin-top:6px}
+</style>
+</head>
+<body><main>
+<nav><a href="index.html">← W4 模組</a> · <a href="https://tai-shengyeh.github.io/food-analysis-decks/ch22_autotitration_soil/index.html">SOIL 自動滴定簡報</a></nav>
+<h1>同一條曲線，兩種終點</h1>
+<p>用約 15 分鐘完成曲線判讀與酸度換算。這組果汁數據為教學模擬。以 0.1000 mol/L NaOH 滴定 10.00 mL 原樣，固定終點設定為 pH 8.10，空白為 0.10 mL。</p>
+<p>pH 8.10 參考 <a href="https://doi.org/10.1093/9780197610145.003.3390">AOAC 942.15 玻璃電極法</a>。本練習採較寬點距示範內插，酸度以無水檸檬酸計。依 AOAC 方法出具結果時，須遵循其取樣、內插範圍及換算基準（所列檸檬酸因子為一水合物）。</p>
+<section aria-labelledby="curve-title">
+<h2 id="curve-title">1. 先預測，再找兩個終點</h2>
+<p>哪一個體積較大？先用圖或表預測，再按按鈕比較。差分斜率使用每一對相鄰體積與 pH，位置記在該區間的中點。</p>
+<div class="controls">
+<button type="button" data-mode="raw" aria-pressed="true">原始曲線</button>
+<button type="button" data-mode="fixed" aria-pressed="false">固定 pH 8.10</button>
+<button type="button" data-mode="slope" aria-pressed="false">差分斜率峰值</button>
+</div>
+<canvas id="curve" role="img" aria-label="果汁模擬滴定曲線，橫軸為 NaOH 體積，縱軸為 pH。原始資料可在下方展開。"></canvas>
+<output id="endpoint" aria-live="polite">先比較 pH 8.10 的交點和曲線最陡的區間。</output>
+<details><summary>展開數據表</summary>
+<table aria-label="果汁模擬滴定數據"><thead><tr><th scope="col">NaOH (mL)</th><th scope="col">pH</th><th scope="col">前一區間 ΔpH/ΔV</th></tr></thead><tbody id="points"></tbody></table>
+</details>
+</section>
+<section>
+<h2>2. 回報可滴定酸度</h2>
+<p>依本案例方法採用固定 pH 終點，以無水檸檬酸當量表示（64.04 g/eq）。從終點體積扣除空白，再計算每 100 mL 原樣的酸度。填入小數點後三位。</p>
+<form id="answer-form"><label for="answer">酸度（g/100 mL）</label> <input id="answer" type="number" min="0" step="0.001" required> <button type="submit">檢查</button></form>
+<p id="feedback" role="status"></p>
+<details><summary>換算提示</summary><p>TA = (終點 mL − 空白 mL) × NaOH mol/L × 酸當量重 ÷ (10 × 原樣 mL)。報告另註明 pH 8.10 終點與無水檸檬酸當量。</p></details>
+</section>
+<section>
+<h2>3. 把模擬帶到 W4 實測</h2>
+<ol>
+<li>上機前記錄 NaOH 標定濃度、pH 電極校正和送液或滴數體積校正。依 <a href="slides.html">W4 輪站流程</a>操作與佩戴防護具。</li>
+<li>匯出體積與 pH 的配對資料，保留原始檔。同一批樣品、同一支標定液，做為方法比較的起點。以 W4 或樣品所採方法指定的終點及酸基準計算。</li>
+<li>在紀錄表填入樣品／批號、重複次序、原樣等效量、終點規則、原始終點體積、空白、TA 和單位。</li>
+<li>若曲線出現兩個近似斜率峰，先檢查局部點距、pH 漂移和氣泡。寫下一個要用重測或參考樣確認的原因。要比較方法能否互換，配對樣品後仍需評估偏差及差值的散布。</li>
+</ol>
+<p><a href="https://pubs.acs.org/doi/10.1021/acs.jchemed.6b00891">延伸閱讀：以電位、電導和光度法判讀葡萄酒酸度</a></p>
+</section>
+</main>
+<script>
+const points = [[0,3.5],[2,4.18],[4,4.72],[6,5.33],[7,5.82],[7.5,6.22],
+  [7.8,6.75],[8,7.6],[8.4,8.6],[8.7,9.12],[9.2,9.61],[10,10.02]];
+const target = 8.10;
+const intervals = points.slice(1).map(([v, ph], i) => {
+  const [previousV, previousPh] = points[i];
+  return {start:previousV, end:v, v:(v + previousV) / 2, slope:(ph - previousPh) / (v - previousV)};
+});
+const peak = intervals.reduce((best, interval) => interval.slope > best.slope ? interval : best);
+const crossing = points.findIndex(([, ph]) => ph >= target);
+const [v1, ph1] = points[crossing - 1];
+const [v2, ph2] = points[crossing];
+const fixed = v1 + (target - ph1) * (v2 - v1) / (ph2 - ph1);
+const acidity = (fixed - 0.10) * 0.1000 * 64.04 / (10 * 10.00);
+const canvas = document.querySelector('#curve');
+const ctx = canvas.getContext('2d');
+const endpoint = document.querySelector('#endpoint');
+let mode = 'raw';
+document.querySelector('#points').innerHTML = points.map(([v, ph], i) =>
+  '<tr><td>' + v.toFixed(2) + '</td><td>' + ph.toFixed(2) + '</td><td>' +
+  (i ? intervals[i - 1].slope.toFixed(2) : '—') + '</td></tr>').join('');
+
+function draw() {
+  const width = canvas.clientWidth, height = canvas.clientHeight, scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  ctx.scale(scale, scale);
+  const bottom = height - 44;
+  const x = v => 48 + v * (width - 66) / 10;
+  const y = ph => bottom - ph * (bottom - 20) / 11;
+  ctx.font = '13px sans-serif';
+  ctx.fillStyle = '#15233f';
+  ctx.strokeStyle = '#dbe4ef';
+  for (const ph of [2,4,6,8,10]) {
+    ctx.beginPath(); ctx.moveTo(x(0), y(ph)); ctx.lineTo(x(10), y(ph)); ctx.stroke();
+    ctx.fillText(ph, 23, y(ph) + 4);
+  }
+  for (const v of [0,2,4,6,8,10]) ctx.fillText(v, x(v) - 6, bottom + 16);
+  ctx.fillText('pH', 20, 16);
+  ctx.fillText('NaOH (mL)', width / 2 - 30, height - 6);
+  ctx.strokeStyle = '#1757a5';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  points.forEach(([v, ph], i) => i ? ctx.lineTo(x(v), y(ph)) : ctx.moveTo(x(v), y(ph)));
+  ctx.stroke();
+  ctx.fillStyle = '#1757a5';
+  for (const [v, ph] of points) {
+    ctx.beginPath(); ctx.arc(x(v), y(ph), 3, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = '#a44a16';
+  ctx.setLineDash([5, 4]);
+  if (mode === 'fixed') {
+    ctx.beginPath(); ctx.moveTo(x(0), y(target)); ctx.lineTo(x(fixed), y(target)); ctx.lineTo(x(fixed), bottom); ctx.stroke();
+  }
+  if (mode === 'slope') {
+    ctx.fillStyle = '#a44a1640';
+    ctx.fillRect(x(peak.start), y(11), x(peak.end) - x(peak.start), bottom - y(11));
+    ctx.beginPath(); ctx.moveTo(x(peak.v), y(11)); ctx.lineTo(x(peak.v), bottom); ctx.stroke();
+  }
+}
+for (const button of document.querySelectorAll('[data-mode]')) {
+  button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    endpoint.textContent = {
+      raw:'先比較 pH 8.10 的交點和曲線最陡的區間。',
+      fixed:'pH 8.10 介於 ' + v1.toFixed(2) + ' 與 ' + v2.toFixed(2) + ' mL 的量測點之間。線性內插得到 ' + fixed.toFixed(2) + ' mL。',
+      slope:'最大差分斜率為 ' + peak.slope.toFixed(2) + ' pH/mL，落在 ' + peak.start.toFixed(2) + '–' + peak.end.toFixed(2) + ' mL 區間。以中點 ' + peak.v.toFixed(2) + ' mL 估計峰位。'
+    }[mode];
+    draw();
+  });
+}
+document.querySelector('#answer-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const value = document.querySelector('#answer').valueAsNumber;
+  document.querySelector('#feedback').textContent = Math.abs(value - acidity) < 0.0005
+    ? '正確。' + acidity.toFixed(3) + ' g/100 mL（以無水檸檬酸計，終點 pH 8.10）。'
+    : '再核對終點體積、空白與單位。峰值體積留作比較。';
+});
+new ResizeObserver(draw).observe(canvas);
+draw();
+</script>
+</body></html>
