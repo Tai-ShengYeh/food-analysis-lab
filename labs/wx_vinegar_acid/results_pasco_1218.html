@@ -60,6 +60,8 @@ V(8.20) ＝ 404.2 滴 × 0.02959 mL/滴 ＝ <b>11.96 mL</b></div>
 
 <div class="card"><h2>STEP 5 · 和近紅外光（NIR）的預測比一比</h2>
 <p>這瓶醋在 2024/12/30 用 Innospectra 近紅外光譜儀（900–1700 nm）量過光譜。把 v21 從 72 支醋裡拿掉，用其餘 71 支建 PLS 模型，再回頭預測 v21：</p>
+<div class="tip"><b>PLS</b>（偏最小平方迴歸）：讓電腦從很多支「已經滴定過」的醋裡，找出光譜形狀和酸度的關係，之後只要量光譜就能估酸度，不用滴定。<br>
+<b>RMSECV</b>（交叉驗證誤差）：輪流把一部分醋藏起來不給模型看，再叫模型去猜，猜的值和滴定值平均差多少。RMSECV 0.9 的意思是：這個模型猜一支沒看過的醋，通常會差 0.9 g/100 mL 左右。</div>
 <table><tr><th>前處理</th><th class="n">潛在變數數</th><th class="n">模型誤差 RMSECV</th><th class="n">v21 預測 (g/100 mL)</th></tr>
 <tr><td>原始光譜</td><td class="n">8</td><td class="n">0.99</td><td class="n">2.85</td></tr>
 <tr><td>SNV</td><td class="n">7</td><td class="n">0.85</td><td class="n">2.90</td></tr>
