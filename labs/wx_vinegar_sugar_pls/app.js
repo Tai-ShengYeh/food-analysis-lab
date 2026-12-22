@@ -47,6 +47,61 @@
     return { wl, rows: out };
   }
 
+  // InnoSpectra（NIR-M-T1 等）每掃一次存一個 CSV：前面是設定資訊，「***Scan Data***」之後才是 波長, 吸光度, 參考, 樣品
+  const isInno = text => text.indexOf('***Scan Data***') >= 0;
+  function readInnoOne(text) {
+    const rows = parseCSV(text);
+    const k = rows.findIndex(r => /^Wavelength/i.test(String(r[0]).trim()));
+    if (k < 0) throw new Error('找不到「Wavelength (nm)」這一列。');
+    const ia = rows[k].findIndex(c => /^Absorbance/i.test(String(c).trim()));
+    if (ia < 0) throw new Error('找不到「Absorbance (AU)」欄。');
+    const wl = [], x = [];
+    rows.slice(k + 1).forEach(r => { const w = num(r[0]), a = num(r[ia]); if (w !== null && a !== null) { wl.push(w); x.push(a); } });
+    if (wl.length < 10) throw new Error('光譜點數太少。');
+    const dt = rows.find(r => /^Data Date-Time/i.test(String(r[0]).trim()));
+    return { wl, x, time: dt ? String(dt[1]).trim() : '' };
+  }
+  function interp(wl0, wl, x) {
+    let j = 0;
+    return wl0.map(w => {
+      while (j < wl.length - 2 && wl[j + 1] < w) j++;
+      const t = (w - wl[j]) / (wl[j + 1] - wl[j]);
+      return x[j] + t * (x[j + 1] - x[j]);
+    });
+  }
+  // files: [{name: 檔名, text}]；樣品名＝檔名在「_Column」之前的部分（例 C05_1_Column 1_20261222_101500.csv → C05_1）
+  function readInnoFiles(files) {
+    const scans = files.map(f => {
+      let s;
+      try { s = readInnoOne(f.text); } catch (e) { throw new Error(f.name + '：' + e.message); }
+      const base = f.name.replace(/\.csv$/i, '');
+      const m = base.match(/^(.*?)_Column\b.*?(\d{8}_\d{6})?(?:_[a-z])?$/i);
+      s.sample = (m ? m[1] : base).trim();
+      s.stamp = (m && m[2]) || s.time || f.name;
+      s.file = f.name;
+      return s;
+    }).sort((p, q) => p.stamp < q.stamp ? -1 : p.stamp > q.stamp ? 1 : 0);
+    const wl0 = scans[0].wl.map(w => Math.round(w * 100) / 100);
+    let regrid = 0;
+    const count = {}, total = {};
+    scans.forEach(s => { total[s.sample] = (total[s.sample] || 0) + 1; });
+    const out = [];
+    scans.forEach(s => {
+      const same = s.wl.length === wl0.length && s.wl.every((w, j) => Math.abs(w - wl0[j]) < 0.02);
+      const x = same ? s.x : (regrid++, interp(wl0, s.wl, s.x));
+      // 檔名本身已是 代號_次數（C05_1）就照用；同名掃很多次（mulberry_1221 那種）就依時間補上 _1、_2…
+      let name = s.sample;
+      if (!/_\d+$/.test(name) || total[name] > 1) { count[name] = (count[name] || 0) + 1; if (!/_\d+$/.test(name)) name = name + '_' + count[name]; }
+      if (/^W\d+/i.test(name)) return;
+      out.push({ name, bottle: bottleOf(name), x });
+    });
+    if (!out.length) throw new Error('沒有可用的樣品光譜（W 開頭的對照水不算）。');
+    return { wl: wl0, rows: out, inno: { files: scans.length, regrid } };
+  }
+  function wideCSV(spec) {
+    return ['sample,' + spec.wl.join(',')].concat(spec.rows.map(r => r.name + ',' + r.x.join(','))).join('\n') + '\n';
+  }
+
   function readReference(text) {
     const rows = parseCSV(text);
     const h = rows[0].map(c => c.trim().toLowerCase());
@@ -363,9 +418,32 @@
     r.onload = () => { try { cb(r.result); } catch (e) { $('loadMsg').innerHTML = `<div class="msg warn">${esc(f.name + '：' + e.message)}</div>`; } };
     r.readAsText(f, 'utf-8');
   }
-  $('fSpec').onchange = () => readFile($('fSpec'), t => { S.demo = false; S.spec = readSpectra(t); $('btnDemoTruth').hidden = true; tryJoin(); });
+  $('fSpec').onchange = () => {
+    const fs = [...$('fSpec').files]; if (!fs.length) return;
+    Promise.all(fs.map(f => f.text().then(text => ({ name: f.name, text })))).then(list => {
+      try {
+        const inno = list.filter(o => isInno(o.text));
+        if (inno.length && inno.length < list.length) throw new Error('選到的檔案混了兩種格式：' + list.filter(o => !isInno(o.text)).map(o => o.name).join('、') + ' 不是 InnoSpectra 掃描檔。');
+        if (!inno.length && list.length > 1) throw new Error('一次選多個檔只支援 InnoSpectra 的掃描檔；合併好的光譜表請只選一個。');
+        S.demo = false; S.spec = inno.length ? readInnoFiles(list) : readSpectra(list[0].text);
+        $('btnDemoTruth').hidden = true;
+        const i = S.spec.inno;
+        $('mergeBox').hidden = !i;
+        if (i) {
+          $('mergeMsg').textContent = `已合併 ${i.files} 個 InnoSpectra 掃描檔 → ${S.spec.rows.length} 條光譜、${new Set(S.spec.rows.map(r => r.bottle)).size} 個樣品` + (i.regrid ? `（${i.regrid} 個檔波長格點不同，已內插對齊）` : '') + '。';
+          if (!S.ref) $('loadMsg').innerHTML = '<div class="msg ok">光譜已讀入，請再選主表 CSV。</div>';
+        }
+        tryJoin();
+      } catch (e) { $('mergeBox').hidden = true; $('loadMsg').innerHTML = `<div class="msg warn">${esc(e.message)}</div>`; }
+    });
+  };
+  $('btnMerged').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + wideCSV(S.spec)], { type: 'text/csv' }));
+    a.download = 'spectra_merged.csv'; a.click(); URL.revokeObjectURL(a.href);
+  };
   $('fRef').onchange = () => readFile($('fRef'), t => { S.demo = false; S.ref = readReference(t); $('btnDemoTruth').hidden = true; tryJoin(); });
-  $('btnDemo').onclick = () => { S.demo = true; S.spec = readSpectra(DEMO.spectra); S.ref = readReference(DEMO.reference); tryJoin(); $('btnDemoTruth').hidden = false; };
+  $('btnDemo').onclick = () => { $('mergeBox').hidden = true; S.demo = true; S.spec = readSpectra(DEMO.spectra); S.ref = readReference(DEMO.reference); tryJoin(); $('btnDemoTruth').hidden = false; };
   $('btnDemoTruth').onclick = () => { S.ref = readReference(DEMO.reference_teacher); refreshTruth(); };
   $('fTruth').onchange = () => readFile($('fTruth'), t => { S.ref = readReference(t); refreshTruth(); });
   function refreshTruth() {

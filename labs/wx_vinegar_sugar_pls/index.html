@@ -62,12 +62,13 @@
 
 <section class="step" id="s1">
   <h2><span class="n">1</span>載入數據</h2>
-  <p class="why">光譜檔：第一欄是樣品名（C01_1、C01_2、C01_3 是同一瓶的 3 次裝樣），其餘欄名是波長。主表：老師給的學生版主表（測試集真值是「盲樣」）。對照水（W01…）會自動略過。</p>
+  <p class="why">光譜檔有兩種給法：①一個合併好的表（第一欄是樣品名，C01_1、C01_2、C01_3 是同一瓶的 3 次裝樣，其餘欄名是波長）；②InnoSpectra 的原始掃描檔，一次全選（每掃一次一個 CSV，樣品名取檔名在「_Column」前面的部分）。主表：老師給的學生版主表（測試集真值是「盲樣」）。對照水（W 開頭）會自動略過。</p>
   <div class="row">
-    <label class="file">光譜 CSV <input type="file" id="fSpec" accept=".csv,text/csv"></label>
+    <label class="file">光譜 CSV <input type="file" id="fSpec" accept=".csv,text/csv" multiple></label>
     <label class="file">主表 CSV <input type="file" id="fRef" accept=".csv,text/csv"></label>
     <button class="ghost" id="btnDemo">或：載入模擬數據練習</button>
   </div>
+  <div id="mergeBox" class="msg ok" hidden><span id="mergeMsg"></span> <button class="ghost" id="btnMerged">下載合併後的光譜 CSV</button></div>
   <div id="loadMsg"></div>
   <div class="chart" id="cRaw"></div>
   <p class="q" id="q1" hidden>想一想：同樣醋酸濃度下，糖越多，光譜哪幾段跟著變？這幾段跟醋酸的吸收有沒有重疊？</p>
