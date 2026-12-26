@@ -33,11 +33,11 @@ with sync_playwright() as pw:
    assert page.evaluate('document.querySelector("video").currentTime')>.5
    page.wait_for_function('document.querySelector("video").textTracks[0].cues && document.querySelector("video").textTracks[0].cues.length===11')
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1');page.screenshot(path=str(EVIDENCE/f'player-{lang}-{width}.png'),full_page=True)
-   page.goto(base+'/labs/w12_pca/index'+suffix+'.html#s2');page.wait_for_function('cur===2');page.wait_for_function('document.querySelector("video").readyState>=2');page.evaluate('''async()=>{let v=document.querySelector('video');v.muted=true;await v.play()}''');page.wait_for_timeout(700)
-   page.locator('video').focus();page.keyboard.press('ArrowRight');assert page.evaluate('cur')==2
+   page.goto(base+'/labs/w12_pca/index'+suffix+'.html');tour=page.evaluate('[...document.querySelectorAll(".slide")].findIndex(s=>s.dataset.slide==="w12-tour")');assert tour>0;page.evaluate('show(%d)'%tour);page.wait_for_function('cur===%d'%tour);page.wait_for_function('document.querySelector("video").readyState>=2');page.evaluate('''async()=>{let v=document.querySelector('video');v.muted=true;await v.play()}''');page.wait_for_timeout(700)
+   page.locator('video').focus();page.keyboard.press('ArrowRight');assert page.evaluate('cur')==tour
    bounds=page.locator('video').bounding_box();assert bounds['x']>=0 and bounds['x']+bounds['width']<=width+1
-   page.evaluate('show(4)');page.wait_for_timeout(100);assert page.evaluate('document.querySelector("video").paused')
-   page.evaluate('show(3)');page.wait_for_function('document.querySelector("iframe").contentDocument.querySelectorAll("button").length>0');page.wait_for_timeout(700);page.screenshot(path=str(EVIDENCE/f'integrated-{lang}-{width}.png'),full_page=True)
+   page.evaluate('show(%d)'%(tour+2));page.wait_for_timeout(100);assert page.evaluate('document.querySelector("video").paused')
+   page.evaluate('show(%d)'%(tour+1));page.wait_for_function('document.querySelector("iframe").contentDocument.querySelectorAll("button").length>0');page.wait_for_timeout(700);page.screenshot(path=str(EVIDENCE/f'integrated-{lang}-{width}.png'),full_page=True)
    page.goto(base+'/index'+suffix+'.html');assert page.locator('#w12 a[href$="tour'+suffix+'.html"]').count()==1;assert page.locator('#w12 a[href$="pca_lab'+suffix+'.html"]').count()==1
    page.goto(base+'/labs/w12_pca/pca_lab'+suffix+'.html');page.screenshot(path=str(EVIDENCE/f'lab-{lang}-{width}.png'),full_page=True)
    assert not errors,errors
