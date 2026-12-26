@@ -119,6 +119,7 @@ const MAN = {3:["labs/w03_ash_sodium/na11_manual.html", "鈉離子計中文手�
 // W12 narrated tour and numerical PCA lab (local assets).
 VID[12] = ["labs/w12_pca/tour.html", "約 3 分 39 秒"];
 LAB[12] = "labs/w12_pca/pca_lab.html";
+const ADV = new Set([12]);   // 這幾週的導覽影片與互動實驗室屬於進階內容（入門課用 Orange）
 const ORG = {1:"OR01",8:"OR08",11:"OR11",12:"OR12",13:"OR13",14:"OR14",16:"OR16"};
 // [週, 標題, 說明, 投影片路徑(空=準備中), 筆記本檔名, 理論章節[名稱, 路徑], 類型 a/b/x]
 // W13 narrated PLS tour and numerical grouped-validation lab.
@@ -157,8 +158,8 @@ W.forEach(w => {
   if (n === 10) html += `<div class="part">後半學期　近紅外 × 拉曼 × 化學計量學</div>`;
   const links = [];
   if (deck) links.push(`<a class="main" href="${deck}">實驗投影片</a>`);
-  if (VID[n]) links.push(`<a class="vd" href="${VID[n][0]}" target="_blank" rel="noopener">▶ 課前導覽影片（${VID[n][1]}）↗</a>`);
-  if (LAB[n]) links.push(`<a class="lab" href="${LAB[n]}" target="_blank" rel="noopener">🧪 互動實驗室（六幕預測→觀察→解釋）↗</a>`);
+  if (VID[n]) links.push(`<a class="vd" href="${VID[n][0]}" target="_blank" rel="noopener">▶ ${ADV.has(n) ? "進階・導覽影片" : "課前導覽影片"}（${VID[n][1]}）↗</a>`);
+  if (LAB[n]) links.push(`<a class="lab" href="${LAB[n]}" target="_blank" rel="noopener">🧪 ${ADV.has(n) ? "進階・" : ""}互動實驗室（六幕預測→觀察→解釋）↗</a>`);
   if (HUNT[n]) links.push(`<a class="lab" href="${HUNT[n]}">🤖 AI 抓錯練習（作業）</a>`);
   if (MAN[n]) links.push(`<a href="${MAN[n][0]}">${MAN[n][1]}</a>`);
   if (XL[n]) links.push(`<a class="xl" href="excel/${XL[n]}" download>Excel 練習檔 ⬇</a>`);

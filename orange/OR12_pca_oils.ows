@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<scheme version="2.0" title="W12 PCA：六種食用油" description="PCA 前只做 mean-centering（不要勾 Normalize variables）；分數圖依油種上色，loadings 看是哪些波數在分群。">
+<scheme version="2.0" title="W12 PCA：六種食用油" description="PCA 不要勾 Normalize variables；分數圖依油種上色，框住奇怪的點查它是誰，loadings 看是哪些波數造成差異。">
 	<nodes>
 		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File 讀入油的光譜" position="(60, 300)" />
 		<node id="1" name="Spectra" qualified_name="orangecontrib.spectroscopy.widgets.owspectra.OWSpectra" project_name="Orange-Spectroscopy" version="" title="Spectra 原始光譜" position="(320, 120)" />
@@ -16,12 +16,13 @@
 		<link id="4" source_node_id="3" sink_node_id="5" source_channel="Selected Data" sink_channel="Data" enabled="true" source_channel_id="selected_data" sink_channel_id="data" />
 	</links>
 	<annotations>
-		<text id="0" type="text/plain" rect="(20.0, 20.0, 270.0, 170.0)" font-family="Microsoft JhengHei" font-size="13">① File 讀入 6 種油 × 3 重複的拉曼光譜。
-換成本班數據：選你們從 SpectraView 匯出的 CSV，在 File 裡把 oil 設成 target、其他文字欄設成 meta。</text>
-		<text id="1" type="text/plain" rect="(30.0, 440.0, 300.0, 110.0)" font-family="Microsoft JhengHei" font-size="13">② PCA：不要勾「Normalize variables」（光譜只做 mean-centering）。
-看 PC1、PC2 各解釋多少變異。</text>
-		<text id="2" type="text/plain" rect="(820.0, 20.0, 340.0, 170.0)" font-family="Microsoft JhengHei" font-size="13">③ 分數圖：同一種油的 3 個點應聚在一起。PCA 一定要接「Data」輸出，點才能依 oil 上色。
-④ Loadings：PC1、PC2 在哪些波數最大？對照 W11 指認的特徵峰。</text>
+		<text id="0" type="text/plain" rect="(20.0, -80.0, 310.0, 150.0)" font-family="Microsoft JhengHei" font-size="13">① File 讀入 6 種油 × 3 重複的拉曼光譜，接到 Spectra 先看原始光譜。
+換成本班數據：選你們從 SpectraView 匯出的 CSV，在 File 裡把 oil 設成 target、其他文字欄設成 meta，再按 Apply。</text>
+		<text id="1" type="text/plain" rect="(30.0, 440.0, 320.0, 130.0)" font-family="Microsoft JhengHei" font-size="13">② PCA：不要勾「Normalize variables」（新拉的 PCA 方塊預設有勾，要取消）。
+看 PC1、PC2 各留住多少差異：0.463 就是 46.3%。</text>
+		<text id="2" type="text/plain" rect="(800.0, -80.0, 400.0, 180.0)" font-family="Microsoft JhengHei" font-size="13">③ 分數圖：一個點＝一瓶油的一次量測，同一種油的 3 個點應聚在一起。接 PCA 的「Data」輸出，原始光譜也一起帶著，方便回頭查。
+④ 框住奇怪的點，Data Table 會列出它是哪個樣品。
+⑤ Loadings：PC1、PC2 在哪些波數離 0 最遠？對照 W11 指認的特徵峰。</text>
 	</annotations>
 	<thumbnail />
 	<node_properties>

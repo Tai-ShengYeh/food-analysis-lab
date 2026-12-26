@@ -114,6 +114,7 @@ const MAN = {3:["labs/w03_ash_sodium/na11_manual.html", "Sodium ion meter manual
 // W12 narrated tour and numerical PCA lab (local assets).
 VID[12] = ["labs/w12_pca/tour.en.html", "about 3 min 31 sec"];
 LAB[12] = "labs/w12_pca/pca_lab.en.html";
+const ADV = new Set([12]);   // tour video and interactive lab are advanced material in these weeks
 const ORG = {1:"OR01",8:"OR08",11:"OR11",12:"OR12",13:"OR13",14:"OR14",16:"OR16"};
 // [週, 標題, 說明, 投影片路徑(空=準備中), 筆記本檔名, 理論章節[名稱, 路徑], 類型 a/b/x]
 // W13 narrated PLS tour and numerical grouped-validation lab.
@@ -152,8 +153,8 @@ W.forEach(w => {
   if (n === 10) html += `<div class="part">Second half: NIR × Raman × chemometrics</div>`;
   const links = [];
   if (deck) links.push(`<a class="main" href="${deck}">Lab slides</a>`);
-  if (VID[n]) links.push(`<a class="vd" href="${VID[n][0]}" target="_blank" rel="noopener">▶ Pre-lab video (${VID[n][1]}) (Chinese) ↗</a>`);
-  if (LAB[n]) links.push(`<a class="lab" href="${LAB[n]}" target="_blank" rel="noopener">🧪 Interactive lab (six acts: predict → observe → explain) ↗</a>`);
+  if (VID[n]) links.push(`<a class="vd" href="${VID[n][0]}" target="_blank" rel="noopener">▶ ${ADV.has(n) ? "Advanced: tour video" : "Pre-lab video"} (${VID[n][1]})${VID[n][0].endsWith(".en.html") ? "" : " (Chinese)"} ↗</a>`);
+  if (LAB[n]) links.push(`<a class="lab" href="${LAB[n]}" target="_blank" rel="noopener">🧪 ${ADV.has(n) ? "Advanced: interactive" : "Interactive"} lab (six acts: predict → observe → explain) ↗</a>`);
   if (HUNT[n]) links.push(`<a class="lab" href="${HUNT[n]}">🤖 AI error hunt (homework, in Chinese)</a>`);
   if (MAN[n]) links.push(`<a href="${MAN[n][0]}">${MAN[n][1]}</a>`);
   if (XL[n]) links.push(`<a class="xl" href="excel/${XL[n]}" download>Excel practice workbook ⬇</a>`);
