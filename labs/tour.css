@@ -42,7 +42,24 @@ footer{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-si
 body.wide .layout{grid-template-columns:1fr}body.wide video{max-height:73vh}
 body.wide aside{max-width:850px;width:100%;justify-self:center}
 [hidden]{display:none!important}
+.guided #task .actions{scroll-margin-block:16px}
+@media(min-width:901px){
+  .guided:not(.wide) .cinema{position:sticky;top:10px}
+  .guided:not(.wide) video{max-height:calc(100dvh - 106px)}
+}
+@media(min-width:901px) and (max-height:780px){
+  .guided main{padding-top:10px}
+  .guided nav{padding-bottom:8px}
+  .guided header{margin:10px 0 14px}
+  .guided aside{padding:14px 18px}
+  .guided #rail:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;padding-bottom:10px}
+  .guided #rail .steps{flex:1 0 244px;margin-top:0}
+  .guided #rail strong{font-size:.9rem}
+  .guided .choice,.guided .chapter{margin-top:7px;padding-block:9px}
+  .guided .actions{margin-top:10px}
+}
 @media(max-width:900px){main{width:min(94%,760px)}.layout{grid-template-columns:1fr;gap:12px}header{margin:12px 0}aside{padding:15px}#tools{margin-top:9px}#links{margin:10px 0 2px;font-size:.94rem}nav{gap:16px}#caption{font-size:1rem;min-height:4.4em;padding:10px 13px}
+.guided #task .actions:first-child{margin:0 0 10px}
 body.waiting #tools,body.waiting #links{display:none}body.waiting #rail{display:none}#mode button{min-height:40px;padding:7px 12px}}
 @media(max-width:480px){main{padding-top:10px}header{gap:7px}h2{font-size:1.16rem}#tools{gap:6px}#tools button{font-size:.87rem;padding:7px 10px}#caption{line-height:1.45}.steps button{padding:5px 2px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

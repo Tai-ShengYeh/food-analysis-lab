@@ -96,6 +96,30 @@ class PracticeTests(unittest.TestCase):
                 p.locator('.choice').filter(has_text=correct).click()
                 p.locator('.actions .primary').click()
 
+    def test_desktop_resume_after_feedback(self):
+        # Measure before clicking. Playwright would otherwise scroll the button into view.
+        p = self.page
+        p.set_viewport_size({'width': 1372, 'height': 660})
+        p.goto(page_url(6, 'tour'))
+        video = p.locator('video')
+        video.evaluate('v=>{v.muted=true;v.currentTime=3;return v.play()}')
+        video.evaluate('v=>v.pause()')
+        button = p.locator('#task .actions .primary')
+        def check_button():
+            button.wait_for()
+            self.assertTrue(button.evaluate('''b=>{
+                const r=b.getBoundingClientRect();
+                return r.top>=0 && r.bottom<=innerHeight &&
+                    b.contains(document.elementFromPoint(r.left+r.width/2, r.bottom-3))
+            }'''))
+        check_button()
+        for i, answer in enumerate(['低於','虹吸管的最高','檢查乳脂','同批樣品']):
+            p.locator('.chapter').nth(i).click()
+            p.locator('.choice').filter(has_text=answer).click()
+            check_button()
+            button.click()
+            p.wait_for_function('!document.querySelector("video").paused')
+
     def test_direct_replay_and_continuous(self):
         p = self.page
         p.goto(page_url(6,'tour'))

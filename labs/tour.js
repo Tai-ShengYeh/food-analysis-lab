@@ -36,6 +36,7 @@ const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 const btn=(label,fn,cls='')=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b};
 const a=(label,url,cls='')=>{const link=document.createElement('a');link.textContent=label;link.href=url;link.className=cls;return link};
 const rail=$('rail'),task=$('task'),links=$('links'),tools=$('tools');
+document.body.classList.toggle('guided',questions.length>0);
 const lab=gate?gate.lab:'fat_lab.html';
 const labLink=()=>a(gate?gate.label:'進入六幕萃取實驗 →',lab+(gate?'#reason':''),'primary');
 function play(){
@@ -86,18 +87,21 @@ function home(){
  const p=document.createElement('p');
  p.textContent=w===6?'洋芋片與全脂奶粉都含脂肪。同一種萃取方法，能把兩者的脂肪都量準嗎？':review?t('對照自己的設定與示範結果。已看過的測試資料不能再用作全新盲測。','Compare your settings with the demo. Seen test data are no longer blind.'):gate.instruction;
  task.append(p);
+ const actions=document.createElement('div');actions.className='actions';
+ if(questions.length&&matchMedia('(max-width:900px)').matches)task.prepend(actions);
+ else task.append(actions);
+ if(v.paused&&!v.ended)actions.append(btn(v.currentTime>1?t('繼續觀看','Resume'):t('播放影片','Play video'),play,'primary'));
+ else if(questions.length&&!v.ended)actions.append(btn(t('暫停影片','Pause video'),()=>v.pause()));
+ if(w!==6||v.ended)actions.append(labLink());
+ if(!review&&open)actions.append(btn(t('觀看結果解說','Results review'),startReview));
+ if(review)actions.append(btn(t('回到課前練習','Return to pre-lab'),()=>{location.hash='';location.reload()}));
  if(interactive&&!review){
   questions.forEach((q,i)=>{
    const b=btn('',()=>jump(i),'chapter');
    b.innerHTML='<time>'+time(q[0])+'</time>'+q[2]+(state.answers[i]?.done?' ✓':'');task.append(b);
   });
  }
- const actions=document.createElement('div');actions.className='actions';task.append(actions);
- if(v.paused&&!v.ended)actions.append(btn(v.currentTime>1?t('繼續觀看','Resume'):t('播放影片','Play video'),play,'primary'));
- if(w!==6||v.ended)actions.append(labLink());
  if(v.ended&&questions.length&&!review)summary();
- if(!review&&open)actions.append(btn(t('觀看結果解說','Results review'),startReview));
- if(review)actions.append(btn(t('回到課前練習','Return to pre-lab'),()=>{location.hash='';location.reload()}));
 }
 function summary(){
  const r=Object.values(state.answers);
@@ -178,6 +182,8 @@ function ask(i){
      r.done=predict||k===0||r.tries>=2;
      if(!predict&&k===0&&!r.firstCorrect)r.corrected=true;
      save();render();drawRail();
+     // Feedback changes the card height after the initial scroll to the question.
+     actions.scrollIntoView({block:'nearest'});
    },'choice');
    b.innerHTML='<b>'+('ABCD'[j])+'</b>'+q[4][k];choices.push(b);task.append(b);
   });
@@ -185,6 +191,7 @@ function ask(i){
  }
  task.append(notice,actions);save();
  task.querySelector('h2').focus({preventScroll:true});task.scrollIntoView({block:'nearest'});
+ if(actions.querySelector('.primary'))actions.scrollIntoView({block:'nearest'});
 }
 function check(){
  syncCaption();
