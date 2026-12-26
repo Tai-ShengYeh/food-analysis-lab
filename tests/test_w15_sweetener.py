@@ -275,10 +275,11 @@ class BrowserTests(unittest.TestCase):
         page.fill('#featureName', 'Measured selected feature / a.u.')
         # All six wrong/right responses, notes, and persistence.
         for i in range(6):
-            page.select_option(f'#prediction{i}', 'yes')
+            expected = 'yes' if i in (1, 2, 5) else 'no'
+            page.select_option(f'#prediction{i}', 'no' if expected == 'yes' else 'yes')
             page.click(f'[data-check="{i}"]')
             self.assertIn('Reconsider' if filename.endswith('.en.html') else '再想一想', page.locator(f'#feedback{i}').inner_text())
-            page.select_option(f'#prediction{i}', 'no')
+            page.select_option(f'#prediction{i}', expected)
             page.click(f'[data-check="{i}"]')
             self.assertIn('Correct' if filename.endswith('.en.html') else '正確', page.locator(f'#feedback{i}').inner_text())
             page.fill(f'#note{i}', f'Evidence act {i+1}: compare numerical results.')

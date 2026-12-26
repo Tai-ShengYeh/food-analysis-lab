@@ -107,13 +107,13 @@ const COLAB = "https://colab.research.google.com/github/Tai-ShengYeh/food-analys
 // 入門工具：Excel 練習檔（W1–W8）與 Orange 流程（說明在 tools.html）
 const XL = {1:"EX01_volumetric_calibration.xlsx",2:"EX02_moisture_aw.xlsx",3:"EX03_ash_sodium.xlsx",4:"EX04_titration.xlsx",5:"EX05_kjeldahl_protein.xlsx",6:"EX06_fat_soxhlet.xlsx",7:"EX07_sugar_calibration.xlsx",8:"EX08_proficiency_qc.xlsx"};
 // 課前導覽影片（YouTube）
-const VID = {1:["https://youtu.be/nPiccdYaUg0", "約 2 分鐘"], 2:["https://youtu.be/ky97CfiKKWU", "約 1 分鐘"], 3:["https://youtu.be/aWerpvpFJ4E", "2 分鐘"], 4:["https://youtu.be/QDBgHWn-DMQ", "2 分鐘"], 5:["https://youtu.be/kQLy29ZE59w", "2 分半"], 6:["https://youtu.be/cahqlfnhYFs", "2 分多鐘"], 7:["https://youtu.be/aXm-Gml6toc", "3 分鐘"], 10:["https://youtu.be/54MmyCVqTmA", "約 4 分半"], 11:["labs/w11_preprocess_similarity/tour.html", "約 2 分 49 秒"]};
+const VID = {1:["https://youtu.be/nPiccdYaUg0", "約 2 分鐘"], 2:["https://youtu.be/ky97CfiKKWU", "約 1 分鐘"], 3:["https://youtu.be/aWerpvpFJ4E", "2 分鐘"], 4:["https://youtu.be/QDBgHWn-DMQ", "2 分鐘"], 5:["https://youtu.be/kQLy29ZE59w", "2 分半"], 6:["labs/w06_fat/tour.html", "互動版 2 分 19 秒"], 7:["https://youtu.be/aXm-Gml6toc", "3 分鐘"], 10:["https://youtu.be/54MmyCVqTmA", "約 4 分半"], 11:["labs/w11_preprocess_similarity/tour.html", "約 2 分 49 秒"]};
 // 互動實驗室（嵌在該週投影片內，也可另開）
 const LAB = {1:"labs/w01_volumetric/volumetric_lab.html", 2:"labs/w02_moisture/moisture_lab.html", 3:"labs/w03_ash_sodium/ash_sodium_lab.html", 4:"labs/w04_titration/titration_lab.html", 5:"labs/w05_kjeldahl/kjeldahl_lab.html", 6:"labs/w06_fat/fat_lab.html", 7:"labs/w07_sugar/sugar_lab.html", 10:"labs/w10_spectro_calib/spectro_calib_lab.html", 11:"labs/w11_preprocess_similarity/preprocess_lab.html"};
 const HUNT = {1:"labs/w01_volumetric/ai_error_hunt.html", 2:"labs/w02_moisture/ai_error_hunt.html", 3:"labs/w03_ash_sodium/ai_error_hunt.html", 5:"labs/w05_kjeldahl/ai_error_hunt.html", 6:"labs/w06_fat/ai_error_hunt.html", 7:"labs/w07_sugar/ai_error_hunt.html"};
 // 儀器中文手冊
 // W16 bilingual PLS/NNLS modeling tour and numerical reporting lab.
-VID[16] = ["labs/w16_sweetener_model/tour.html", "約 4 分 43 秒"];
+VID[16] = ["labs/w16_sweetener_model/tour.html", "課前 1:37＋操作後解說"];
 LAB[16] = "labs/w16_sweetener_model/sweetener_model_lab.html";
 const MAN = {3:["labs/w03_ash_sodium/na11_manual.html", "鈉離子計中文手冊"]};
 // W12 narrated tour and numerical PCA lab (local assets).
@@ -122,7 +122,7 @@ LAB[12] = "labs/w12_pca/pca_lab.html";
 const ORG = {1:"OR01",8:"OR08",11:"OR11",12:"OR12",13:"OR13",14:"OR14",16:"OR16"};
 // [週, 標題, 說明, 投影片路徑(空=準備中), 筆記本檔名, 理論章節[名稱, 路徑], 類型 a/b/x]
 // W13 narrated PLS tour and numerical grouped-validation lab.
-VID[13] = ["labs/w13_pls_acetic/tour.html", "約 4 分 18 秒"];
+VID[13] = ["labs/w13_pls_acetic/tour.html", "互動版 課前 2:27＋操作後解說"];
 LAB[13] = "labs/w13_pls_acetic/pls_lab.html";
 const W = [
   [1,"容量器具校正","吸管與滴定管秤重法校正；平均、SD、信賴區間、準確度與精密度","labs/w01_volumetric/index.html","NB01_volumetric_calibration.ipynb",null,"a"],
@@ -145,7 +145,7 @@ const W = [
   [18,"期末考","筆試＋實作（Orange 或 Colab 任選）","","",null,"x"]
 ];
 // W14 narrated tour and numerical VIP / PLS-DA / diagnostics lab.
-VID[14] = ["labs/w14_vip_plsda/tour.html", "約 4 分 49 秒"];
+VID[14] = ["labs/w14_vip_plsda/tour.html", "課前 1:49＋操作後解說"];
 LAB[14] = "labs/w14_vip_plsda/vip_plsda_lab.html";
 let html = "";
 // W15 bilingual sweetener preparation tour and numerical DOE/QC lab.

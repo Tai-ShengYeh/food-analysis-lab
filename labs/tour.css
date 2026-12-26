@@ -1,0 +1,48 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#18374c;--muted:#506779;--line:#cfdddF;--accent:#125e84;--pale:#e9f4fc;--bg:#f3f7fa;--warm:#955016}
+body[data-week="6"]{--accent:#12685b;--pale:#e4f3ec;--bg:#f5f6ef}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif}
+main{width:min(1296px,94%);margin:auto;padding:18px 0 36px}
+nav,header,#tools,#links,.actions,#mode{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+nav{padding-bottom:13px;gap:24px;border-bottom:1px solid var(--line);font-size:.94rem}
+a{color:var(--accent);text-underline-offset:4px;font-weight:600}
+header{justify-content:space-between;margin:20px 0}
+small,.label,time{font:700 .8rem/1.5 Consolas,monospace;letter-spacing:.09em;color:var(--accent)}
+h1,h2,p{margin:0}h1{font-size:clamp(1.65rem,3vw,2.3rem);line-height:1.35;letter-spacing:.015em}
+h2{font-size:1.28rem;line-height:1.5;margin:9px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(340px,1fr);gap:24px;align-items:start}
+video{display:block;background:#112735;border-radius:13px 13px 0 0;width:100%;aspect-ratio:16/9;object-fit:contain}
+#caption{border-radius:0 0 13px 13px;background:#122f43;color:white;min-height:4.6em;display:flex;align-items:center;padding:10px 18px;font-size:1.05rem;line-height:1.55}
+aside{padding:20px 22px;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 16px #1b394407;min-width:0}
+#rail{margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:13px}
+#rail:empty{display:none}
+button,.primary{border:1px solid #c5d6dd;background:white;padding:9px 14px;color:var(--ink);font:inherit;line-height:1.45;min-height:44px;font-weight:600;border-radius:9px;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button:hover,.primary:hover{border-color:var(--accent);background:var(--pale);color:var(--accent)}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #ca7813;outline-offset:3px}
+.primary,[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent);display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.55;cursor:default}
+#tools,#links,.actions{margin-top:14px}#links{gap:16px}
+#tools button,#mode button{font-size:.93rem}
+#tools button:last-child{margin-left:auto}
+#rail .steps{display:flex;gap:7px;margin-top:8px}
+.steps button{flex:1;min-width:0;padding:6px;font-size:.86rem}
+.done{background:var(--pale);border-color:var(--accent);color:var(--accent)}
+#task>p,footer{color:var(--muted);margin:8px 0 14px}
+.choice,.chapter{display:block;width:100%;text-align:left;padding:11px 12px;margin-top:9px;font-weight:500}
+.choice b,.chapter time{color:var(--accent);margin-right:8px}
+.choice.bad{background:#fff3df;border-color:#dc9c3c}
+.choice.good,.choice.picked{background:var(--pale);border-color:var(--accent)}
+#notice,.result{padding:11px 13px;margin-top:12px;border-radius:8px;background:var(--pale)}
+#notice:empty{display:none}
+#notice.hint{color:#764013;background:#fff4e4}
+textarea{display:block;font:inherit;width:100%;border:1px solid var(--line);padding:10px;border-radius:8px;min-height:84px;resize:vertical}
+label{display:block;margin-top:14px}
+figure{margin:8px 0}svg{width:100%;display:block}
+footer{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:.9rem}
+body.wide .layout{grid-template-columns:1fr}body.wide video{max-height:73vh}
+body.wide aside{max-width:850px;width:100%;justify-self:center}
+[hidden]{display:none!important}
+@media(max-width:900px){main{width:min(94%,760px)}.layout{grid-template-columns:1fr;gap:12px}header{margin:12px 0}aside{padding:15px}#tools{margin-top:9px}#links{margin:10px 0 2px;font-size:.94rem}nav{gap:16px}#caption{font-size:1rem;min-height:4.4em;padding:10px 13px}
+body.waiting #tools,body.waiting #links{display:none}body.waiting #rail{display:none}#mode button{min-height:40px;padding:7px 12px}}
+@media(max-width:480px){main{padding-top:10px}header{gap:7px}h2{font-size:1.16rem}#tools{gap:6px}#tools button{font-size:.87rem;padding:7px 10px}#caption{line-height:1.45}.steps button{padding:5px 2px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

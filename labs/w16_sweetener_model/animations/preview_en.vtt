@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:18.602
+PLS learns from known blends; NNLS fits pure-reference spectra. The same powder can receive different answers. This week compares their errors and assumptions, then asks when a numerical prediction should not be reported as a concentration.
+
+00:00:19.333 --> 00:00:38.433
+Combine twenty-five formulations with two spectra per bottle. Leave one whole bottle out in each of twenty-five validation folds. Group by sample_id, not the preparation-group column. Reserve fourteen spectra from seven blind bottles for the final test.
+
+00:00:39.167 --> 00:01:02.065
+Fit one PLS1 model for each sweetener and choose latent variables using calibration grouped RMSECV. Both select four in this demo, not by a universal rule. PLS2 is a separate joint-model option; these results do not establish that either approach always performs better.
+
+00:01:02.833 --> 00:01:25.225
+Compare raw spectra with baseline subtraction plus absolute-area normalization. Both retain default PLS scaling. Aspartame's best grouped RMSECV is about zero point seven one one for raw input versus one point three zero six after preprocessing. This dataset chooses raw; other data may differ.
