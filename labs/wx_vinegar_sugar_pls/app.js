@@ -136,7 +136,7 @@
     S.truthLoaded = test.length > 0 && test.every(m => m.acid !== null);
     $('loadMsg').innerHTML = `<div class="msg ok">${esc(msg)}</div>` + (warn ? `<div class="msg warn">${esc(warn.trim())}</div>` : '');
     if (nb(cal.filter(m => m.sugar === 0)) < 3) throw new Error('糖 0 的校正瓶少於 3 瓶，建不了模型 A。');
-    $('wlMin').value = Math.ceil(wl[0]); $('wlMax').value = Math.floor(wl[wl.length - 1]);
+    $('wlMin').value = Math.ceil(wl[0]); $('wlMax').value = Math.floor(wl[wl.length - 1]); $('exMin').value = ''; $('exMax').value = '';
     S.predCount = 0; S.preds = null;
     ['s2', 's3', 's4', 's5'].forEach(id => $(id).classList.remove('locked'));
     $('q1').hidden = false;
@@ -148,13 +148,28 @@
   // ───────── 前處理 ─────────
   function prepared() {
     const mode = $('selPrep').value, d = S.data;
-    let X = d.X;
-    if (mode === 'SNV' || mode === 'SNV+SG') X = M.prep(X, 'SNV');
-    if (mode === 'SG' || mode === 'SNV+SG') X = M.prep(X, 'SG');
     const lo = num($('wlMin').value), hi = num($('wlMax').value);
-    const keep = d.wl.map((w, j) => (lo === null || w >= lo) && (hi === null || w <= hi) ? j : -1).filter(j => j >= 0);
+    const ex = exclusion();
+    const keep = d.wl.map((w, j) => (lo === null || w >= lo) && (hi === null || w <= hi) && !(ex && w >= ex[0] && w <= ex[1]) ? j : -1).filter(j => j >= 0);
     if (keep.length < 10) throw new Error('波長範圍太窄（少於 10 點）。');
-    return { X: X.map(r => keep.map(j => r[j])), wl: keep.map(j => d.wl[j]) };
+    // 只用留下來的波長做前處理：排除的波段（例如水吸收飽和的 1900–2000 nm）不會影響 SNV，導數也不會跨過缺口
+    const segs = [];
+    keep.forEach((j, k) => { if (k && j === keep[k - 1] + 1) segs[segs.length - 1].push(k); else segs.push([k]); });
+    if (segs.some(g => g.length < 10)) throw new Error('排除波段之後，有一段波長少於 10 點。請調整範圍。');
+    let X = d.X.map(r => keep.map(j => r[j]));
+    if (mode === 'SNV' || mode === 'SNV+SG') X = M.prep(X, 'SNV');
+    if (mode === 'SG' || mode === 'SNV+SG') {
+      const parts = segs.map(g => M.prep(X.map(r => g.map(k => r[k])), 'SG'));
+      X = X.map((_, i) => [].concat(...parts.map(p => p[i])));
+    }
+    return { X, wl: keep.map(j => d.wl[j]) };
+  }
+  // 排除波段：兩格都有填才算
+  function exclusion() {
+    const a = num($('exMin').value), b = num($('exMax').value);
+    if (a === null || b === null) return null;
+    if (a >= b) throw new Error('排除波段的起點要小於終點。');
+    return [a, b];
   }
 
   function idx(pred) { return S.data.meta.map((m, i) => (pred(m) ? i : -1)).filter(i => i >= 0); }
@@ -172,6 +187,7 @@
   function recompute() {
     if (!S.data) return;
     try {
+      $('loadMsg').querySelectorAll('.prepErr').forEach(n => n.remove());
       const P = prepared();
       S.P = P;
       drawPrep(P);
@@ -189,7 +205,8 @@
       drawCV();
       afterLV();
     } catch (e) {
-      $('loadMsg').innerHTML += `<div class="msg warn">${esc(e.message)}</div>`;
+      $('loadMsg').querySelectorAll('.prepErr').forEach(n => n.remove());
+      $('loadMsg').innerHTML += `<div class="msg warn prepErr">${esc(e.message)}</div>`;
     }
   }
 
@@ -307,13 +324,13 @@
   }
 
   function settings() {
-    return { prep: $('selPrep').value, wlMin: $('wlMin').value, wlMax: $('wlMax').value, lvA: $('lvA').value, lvB: $('lvB').value,
+    return { prep: $('selPrep').value, wlMin: $('wlMin').value, wlMax: $('wlMax').value, ex: exclusion(), lvA: $('lvA').value, lvB: $('lvB').value,
       rmsecvA: S.cv.A[$('lvA').value - 1].rmsecv, rmsecvB: S.cv.B[$('lvB').value - 1].rmsecv };
   }
 
   function exportCSV() {
     const p = S.preds, s = p.settings;
-    const lines = [['# 前處理', s.prep], ['# 波長', s.wlMin + '-' + s.wlMax], ['# LV A', s.lvA], ['# LV B', s.lvB],
+    const lines = [['# 前處理', s.prep], ['# 波長', s.wlMin + '-' + s.wlMax + (s.ex ? '（排除 ' + s.ex[0] + '-' + s.ex[1] + '）' : '')], ['# LV A', s.lvA], ['# LV B', s.lvB],
       ['# RMSECV A', f3(s.rmsecvA)], ['# RMSECV B', f3(s.rmsecvB)], ['# 預測次數', S.predCount], ['# 時間', p.at.toISOString()],
       ['sample', 'pred_A', 'pred_B', 'sd_B']];
     p.A.forEach((a, k) => lines.push([a.bottle, f3(a.mean), f3(p.B[k].mean), f3(p.B[k].sd)]));
@@ -373,7 +390,10 @@
     g += `<text transform="translate(16 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--text-primary)">${esc(o.ylab)}</text>`;
     o.series.forEach(s => {
       (s.curves || []).forEach(c => {
-        g += `<polyline fill="none" stroke="${s.color}" stroke-width="1.5" points="${c.pts.map(p => X(p.x).toFixed(1) + ',' + Y(p.y).toFixed(1)).join(' ')}"><title>${esc(c.label)}</title></polyline>`;
+        // 波長中間有缺口（排除波段）就斷開，不要用直線連過去
+        const dx = c.pts.length > 1 ? Math.abs(c.pts[1].x - c.pts[0].x) : 0, runs = [];
+        c.pts.forEach((p, k) => { if (k && Math.abs(p.x - c.pts[k - 1].x) <= 3 * dx) runs[runs.length - 1].push(p); else runs.push([p]); });
+        runs.forEach(run => { g += `<polyline fill="none" stroke="${s.color}" stroke-width="1.5" points="${run.map(p => X(p.x).toFixed(1) + ',' + Y(p.y).toFixed(1)).join(' ')}"><title>${esc(c.label)}</title></polyline>`; });
       });
       if (s.fit && s.points.length > 1) {
         const xs = s.points.map(p => p.x), a = Math.min(...xs), b = Math.max(...xs);
@@ -452,7 +472,7 @@
     renderPreds();
     if (!S.preds) $('predTable').innerHTML = '<div class="msg warn">真值已載入，但你還沒預測。真值不會被拿去建模。</div>';
   }
-  ['selPrep', 'wlMin', 'wlMax'].forEach(id => $(id).addEventListener('change', () => { if (S.data) { drawRaw(); recompute(); } }));
+  ['selPrep', 'wlMin', 'wlMax', 'exMin', 'exMax'].forEach(id => $(id).addEventListener('change', () => { if (S.data) { drawRaw(); recompute(); } }));
   ['lvA', 'lvB'].forEach(id => $(id).addEventListener('change', () => { $(id).dataset.touched = '1'; afterLV(); }));
   $('chkLeak').onchange = drawLeak;
   $('btnPredict').onclick = predictTest;
