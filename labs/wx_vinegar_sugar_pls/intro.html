@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>醋＋糖 NIR：兩週實驗在做什麼</title>
+<style>
+  :root { --bg: #f6f8fa; --card: #fff; --line: #d9dee4; --text: #191919; --sub: #555; --train: #257de0; --test: #f47230; --rep: #0f766e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.7 "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 16px 20px; }
+  header h1 { margin: 0; font-size: 24px; line-height: 1.3; }
+  header p { margin: 4px 0 0; color: var(--sub); }
+  main { max-width: 820px; margin: 0 auto; padding: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; }
+  h2 { font-size: 20px; margin: 0 0 6px; line-height: 1.35; }
+  h2 .n { display: inline-block; width: 28px; height: 28px; border-radius: 50%; background: var(--train); color: #fff; text-align: center; font-size: 16px; line-height: 28px; margin-right: 6px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 24px; }
+  li { margin: 3px 0; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 16px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; }
+  .tr { color: var(--train); font-weight: bold; } .te { color: var(--test); font-weight: bold; } .re { color: var(--rep); font-weight: bold; }
+  .q { background: #f0f5fb; border-left: 4px solid var(--train); padding: 8px 12px; margin: 8px 0; }
+  .note { color: var(--sub); font-size: 15px; }
+  svg { width: 100%; height: auto; display: block; max-width: 560px; margin: 0 auto; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; font-size: 15px; margin-top: 4px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .part { background: #191919; color: #fff; border-radius: 10px; padding: 10px 18px; margin: 18px 0 14px; font-size: 19px; font-weight: bold; }
+  .part small { display: block; font-weight: normal; font-size: 15px; opacity: .85; }
+  a.btn { display: inline-block; background: var(--train); color: #fff; text-decoration: none; padding: 9px 16px; border-radius: 8px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>醋＋糖 NIR：兩週實驗在做什麼</h1>
+  <p>12/22 配的瓶子用來「教」模型，12/29 配的瓶子用來「考」模型</p>
+</header>
+<main>
+<div class="part">第一部分：12/29 上課用<small>今天配的瓶子要拿來考上週的模型</small></div>
+
+<section>
+  <h2><span class="n">1</span>我們想回答的問題</h2>
+  <p>醋的酸度平常用滴定量。滴定準，但是每一瓶都要花時間、用藥品。近紅外光（NIR）照一下只要幾秒，不用藥品。</p>
+  <ul>
+    <li>只照光，能不能知道一瓶醋裡有多少醋酸？</li>
+    <li>市售的醋常常加糖。糖會不會讓醋酸的結果跑掉？</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">2</span>一瓶醋的光譜＝200 多個數字</h2>
+  <p>NIR 量到的不是濃度，是一條曲線：每個波長吸收了多少光。一瓶就有 200 多個數字，16 瓶各掃 3 次，就是一張 48 列 × 200 多欄的大表。</p>
+  <p>人眼看不出這麼多數字的規律，所以要請電腦幫忙。處理這種「一個樣品有很多數字」的方法，合起來叫<b>化學計量學</b>。這門課用其中兩個：PCA 和 PLS。</p>
+</section>
+
+<section>
+  <h2><span class="n">3</span>PCA 和 PLS 各在做什麼</h2>
+  <p>兩個方法的第一步一樣：很多波長其實一起變大、一起變小，所以 200 多個數字可以濃縮成 2、3 個「綜合分數」。差別在濃縮的時候<b>有沒有看答案</b>。</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>PCA</th><th>PLS</th></tr>
+    <tr><th>有沒有用濃度</th><td>沒有，只看光譜</td><td>有，光譜和濃度一起看</td></tr>
+    <tr><th>回答的問題</th><td>這些瓶子，誰和誰像？有沒有怪瓶？</td><td>這一瓶的醋酸是多少？</td></tr>
+    <tr><th>結果長什麼樣</th><td>一張「地圖」，像的瓶子靠在一起</td><td>一條公式，光譜丟進去得到濃度</td></tr>
+    <tr><th>像什麼</th><td>不看名牌，把全班照長相排座位</td><td>看了很多人的身高、體重和年齡，學會用身高體重猜年齡</td></tr>
+  </table></div>
+  <p>這個實驗要的是濃度，所以主角是 PLS。PCA 留到最後一次課，用來看兩週的瓶子像不像。</p>
+  <p>PLS 要先看一批「已經知道濃度」的瓶子才學得會。所以這個實驗一定要自己配標準品：<b>濃度是秤出來的，這就是答案</b>。秤得不準，模型學到的答案就是錯的。</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>兩週各做了什麼</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th>12/22（第 1 週）</th><th>12/29（第 2 週）</th></tr>
+    <tr><th>配幾瓶</th><td>16 瓶（C01–C16）</td><td>12 瓶（D01–D12）</td></tr>
+    <tr><th>醋酸 g/100 mL</th><td>2、4、6、8</td><td>3、5、7</td></tr>
+    <tr><th>蔗糖 g/100 mL</th><td>0、5、10、20</td><td>2.5、7.5、15</td></tr>
+    <tr><th>用途</th><td class="tr">訓練集：拿來建模型</td><td class="te">測試集：拿來考模型</td></tr>
+  </table></div>
+  <p>第 2 週另外有 3 瓶<span class="re">重複第 1 週的濃度</span>（D10、D11、D12），用來檢查兩天的光譜能不能接在一起。</p>
+  <svg viewBox="0 0 560 380" role="img" aria-label="兩週配製濃度的分布圖：橫軸醋酸、縱軸蔗糖">
+    <g font-size="15" fill="#555">
+      <line x1="70" y1="320" x2="530" y2="320" stroke="#999"/><line x1="70" y1="320" x2="70" y2="30" stroke="#999"/>
+      <g text-anchor="middle"><text x="130" y="342">2</text><text x="190" y="342">3</text><text x="250" y="342">4</text><text x="310" y="342">5</text><text x="370" y="342">6</text><text x="430" y="342">7</text><text x="490" y="342">8</text></g>
+      <g text-anchor="end"><text x="62" y="305">0</text><text x="62" y="240">5</text><text x="62" y="175">10</text><text x="62" y="110">15</text><text x="62" y="45">20</text></g>
+      <text x="300" y="370" text-anchor="middle" fill="#191919">醋酸（g/100 mL）</text>
+      <text transform="translate(20 175) rotate(-90)" text-anchor="middle" fill="#191919">蔗糖（g/100 mL）</text>
+    </g>
+    <g fill="#257de0">
+      <circle cx="130" cy="300" r="9"/><circle cx="250" cy="300" r="9"/><circle cx="370" cy="300" r="9"/><circle cx="490" cy="300" r="9"/>
+      <circle cx="130" cy="235" r="9"/><circle cx="250" cy="235" r="9"/><circle cx="370" cy="235" r="9"/><circle cx="490" cy="235" r="9"/>
+      <circle cx="130" cy="170" r="9"/><circle cx="250" cy="170" r="9"/><circle cx="370" cy="170" r="9"/><circle cx="490" cy="170" r="9"/>
+      <circle cx="130" cy="40" r="9"/><circle cx="250" cy="40" r="9"/><circle cx="370" cy="40" r="9"/><circle cx="490" cy="40" r="9"/>
+    </g>
+    <g fill="#f47230">
+      <rect x="182" y="259.5" width="16" height="16"/><rect x="302" y="259.5" width="16" height="16"/><rect x="422" y="259.5" width="16" height="16"/>
+      <rect x="182" y="194.5" width="16" height="16"/><rect x="302" y="194.5" width="16" height="16"/><rect x="422" y="194.5" width="16" height="16"/>
+      <rect x="182" y="97" width="16" height="16"/><rect x="302" y="97" width="16" height="16"/><rect x="422" y="97" width="16" height="16"/>
+    </g>
+    <g fill="none" stroke="#0f766e" stroke-width="3.5">
+      <circle cx="370" cy="300" r="14"/><circle cx="250" cy="170" r="14"/><circle cx="130" cy="40" r="14"/>
+    </g>
+  </svg>
+  <div class="legend"><span><i style="background:#257de0"></i>12/22 訓練集</span><span><i style="background:#f47230;border-radius:2px"></i>12/29 測試集</span><span><i style="background:#fff;border:3px solid #0f766e"></i>12/29 重複瓶</span></div>
+  <p class="note">橘色方塊都落在藍點的「中間」：模型沒看過這些濃度，但它們沒有超出學過的範圍。</p>
+</section>
+
+<section>
+  <h2><span class="n">5</span>為什麼要分訓練集和測試集</h2>
+  <p>把模型想成一個準備考試的學生。</p>
+  <ul>
+    <li><span class="tr">訓練集</span>是考古題：有題目（光譜），也有答案（濃度）。模型用它來學。</li>
+    <li><span class="te">測試集</span>是正式考題：模型沒看過。先讓它作答，再對答案。</li>
+  </ul>
+  <p>拿考古題再考一次，分數一定很高，但那可能只是背答案。要知道模型是不是真的學會，只能用它沒看過的瓶子來考。</p>
+  <p><b>規則：測試集的瓶子不可以拿來建模型，也只考一次。</b>看了測試結果再回頭改模型，就等於偷看考題。</p>
+</section>
+
+<section>
+  <h2><span class="n">6</span>數據分析的五個步驟</h2>
+  <ol>
+    <li><b>整理答案</b>：用實秤的重量算出每一瓶的實際濃度（不是目標濃度）。</li>
+    <li><b>看光譜</b>：每瓶重新裝樣掃 3 次。3 條線疊不起來，代表裝樣有問題。</li>
+    <li><b>前處理</b>：把裝樣造成的整體高低差消掉（SNV），或把基線拉平（一階導數）。</li>
+    <li><b>用訓練集建模型</b>：PLS 把 200 多個波長濃縮成幾個「潛在變數（LV）」。LV 用幾個，由交叉驗證決定。</li>
+    <li><b>用測試集考一次</b>：把 12/29 的光譜丟進模型，得到預測值，和秤出來的濃度比。</li>
+  </ol>
+  <p><b>交叉驗證</b>是訓練集裡的模擬考：每次先拿掉一整組配的瓶子，用剩下的建模型，再預測被拿掉的那一組。輪流做完，就知道模型大概有多準。</p>
+</section>
+
+<section>
+  <h2><span class="n">7</span>三個誤差，數字越小越好</h2>
+  <div class="scroll"><table>
+    <tr><th>名稱</th><th>怎麼算的</th><th>像什麼</th></tr>
+    <tr><td>RMSEC</td><td>模型預測訓練集自己</td><td>寫考古題。一定最好看，不能當成績。</td></tr>
+    <tr><td>RMSECV</td><td>交叉驗證</td><td>模擬考。用來決定 LV 用幾個。</td></tr>
+    <tr><td>RMSEP</td><td>模型預測測試集</td><td>正式考試。這才是模型的成績。</td></tr>
+  </table></div>
+  <p>三個的單位都和濃度一樣（g/100 mL）。例如 RMSEP ＝ 0.3，意思是預測值和真值平均差大約 0.3 g/100 mL。</p>
+  <p>LV 用太多，RMSEC 會一直變小，但 RMSECV 反而變大。這叫<b>過度擬合</b>：模型連雜訊都背起來了。</p>
+</section>
+
+<section>
+  <h2><span class="n">8</span>第 1 週的結果，和今天要看的事</h2>
+  <p>12/22 的 16 瓶做交叉驗證：醋酸的誤差大約 0.3–0.7 g/100 mL，蔗糖大約 2–2.6 g/100 mL。醋酸預測得比糖好。</p>
+  <p>今天用 12/29 的瓶子考這個模型。先猜猜看，再看結果：</p>
+  <div class="q">① 正式考試的誤差（RMSEP）會比模擬考（RMSECV）大、小，還是差不多？為什麼？</div>
+  <div class="q">② 兩週是不同天配的、不同天掃的。如果 3 瓶重複瓶的預測值都偏同一個方向，可能是什麼原因？</div>
+  <div class="q">③ 哪一瓶預測得最差？回去看那一組的配製紀錄，找得到原因嗎？</div>
+  <p class="note">兩天的儀器狀態和室溫不一樣，光譜可能整體偏移。測試結果變差不一定是配錯，重複瓶就是用來分辨這件事的。</p>
+  <a class="btn" href="index.html">打開分析工具</a>
+</section>
+
+<div class="part">第二部分：1/8 最後一次課<small>回頭看整個實驗，用 PCA 檢查兩週的瓶子</small></div>
+
+<section>
+  <h2><span class="n">9</span>先回顧 12/29 的考試結果</h2>
+  <ul>
+    <li>醋酸的 RMSEP 是多少？和第 1 週的 RMSECV 比，差多少？</li>
+    <li>畫出「預測值 vs 真值」。點有沒有落在斜線上？是整批偏高或偏低，還是只有幾瓶跑掉？</li>
+    <li>3 瓶重複瓶（D10、D11、D12）和第 1 週同濃度的瓶子（C05、C08、C07）預測值差多少？</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">10</span>用 PCA 畫一張瓶子的地圖</h2>
+  <p>把兩週全部的光譜放在一起做 PCA，不給它濃度。每一瓶會變成地圖上的一個點，光譜像的點靠得近。</p>
+  <p>看圖的時候，換三種方式上色，各回答一個問題：</p>
+  <div class="scroll"><table>
+    <tr><th>用什麼上色</th><th>想知道什麼</th><th>看到什麼代表什麼</th></tr>
+    <tr><td>醋酸濃度</td><td>光譜裡有沒有醋酸的訊號</td><td>顏色沿著一個方向由淺到深：有，PLS 才做得起來</td></tr>
+    <tr><td>蔗糖濃度</td><td>糖是不是另一個方向</td><td>糖沿著另一個方向排：兩種成分可以分開看</td></tr>
+    <tr><td>哪一天掃的</td><td>兩天的光譜能不能合在一起</td><td>兩天各自擠成一群：儀器或室溫造成偏移，模型不能直接跨天用</td></tr>
+  </table></div>
+  <p>地圖上離大家很遠的點是<b>怪瓶</b>。先查它的配製紀錄和 3 次掃描，再決定要不要留。</p>
+</section>
+
+<section>
+  <h2><span class="n">11</span>整個實驗學到的事</h2>
+  <ul>
+    <li><b>答案的品質決定模型的品質。</b>模型是從秤出來的濃度學的，天平和定量瓶的操作直接影響結果。</li>
+    <li><b>模型只能在學過的範圍內用。</b>訓練集是醋酸 2–8、蔗糖 0–20 g/100 mL，超出這個範圍的預測不能信。</li>
+    <li><b>成績要用沒看過的瓶子來算。</b>RMSEC 和 RMSECV 都還不是正式成績，RMSEP 才是。</li>
+    <li><b>換一天、換一台儀器，模型要重新檢查。</b>重複瓶就是做這件事的。</li>
+  </ul>
+  <div class="q">想一想：如果要把這個方法拿去量市售的醋（有顏色、有別的糖、有胺基酸），還缺什麼？</div>
+</section>
+
+</main>
+</body>
+</html>
