@@ -196,13 +196,14 @@
 
 <section id="s10">
   <h2><span class="n">10</span>和網站工具對答案</h2>
-  <p>上一份作業用<a href="index.html">網站分析工具</a>跑過同一批數據（模型 B，SNV，LV 6）。兩邊用的方法一樣，數字應該很接近：</p>
+  <p>上一份作業用<a href="index.html">網站分析工具</a>跑過同一批數據（模型 B，SNV，LV 6）。兩邊的數字很接近，但不完全一樣：</p>
   <div class="scroll"><table>
     <tr><th></th><th>網站工具</th><th>Orange</th><th>為什麼不完全一樣</th></tr>
-    <tr><td>RMSECV</td><td>0.85</td><td>0.87</td><td>都是每次蓋住一組。兩邊程式不同，小數第 2 位會有出入。</td></tr>
+    <tr><td>RMSECV</td><td>0.85</td><td>0.87</td><td>工具預設只用 901–1701 nm，頭尾各少 1 個波長點（226 個）；Orange 用全部 228 個。</td></tr>
     <tr><td>RMSEP</td><td>0.53</td><td>0.66</td><td>工具先把同一瓶的 3 次預測<b>平均</b>再算誤差（12 個數）；Orange 是 36 條掃描各算各的。</td></tr>
   </table></div>
   <p>把 Orange 的預測照瓶子平均以後再算，RMSEP 是 0.53，和工具一樣。平均 3 次裝樣可以把裝樣的隨機誤差抵掉一部分，所以實驗才要每瓶裝 3 次。</p>
+  <p>想讓 RMSECV 也完全一樣：在 Preprocess Spectra 加一個 <b>Cut (keep)</b>，Low limit 901、High limit 1701，拖到 SNV 上面。RMSECV 會變成 0.85。只差 2 個波長點，數字就會動一點；所以報告裡要寫清楚用了哪一段波長。</p>
   <p class="note">想自己在 Orange 裡算瓶平均：Predictions 後面接 <b>Group By</b>，Group by 選 <code>bottle</code>，對預測欄和 <code>acid</code> 勾 Mean。</p>
 </section>
 
