@@ -1,0 +1,29 @@
+﻿sample,set,group,category,sugar_type,acid_g100mL,sugar_g100mL,PAL,note
+C01,cal,3,calibration,sucrose,8.04,5,,12/22 實際：醋酸 8.0437、蔗糖 5.062
+C02,cal,1,calibration,sucrose,6.02,10,,12/22 實際：醋酸 6.0193、蔗糖 10.81（糖實秤 1.081 g 待確認）
+C03,cal,4,calibration,sucrose,7.99,10,,12/22 實際：醋酸 7.9936、蔗糖 10.094
+C04,cal,1,calibration,sucrose,4.01,5,,12/22 實際：醋酸 4.0119、蔗糖 5.051
+C05,cal,3,calibration,sucrose,6.01,0,,12/22 實際：醋酸 6.0057、蔗糖 0.0
+C06,cal,4,calibration,sucrose,4.0,0,,12/22 實際：醋酸 4.0、蔗糖 0.0
+C07,cal,4,calibration,sucrose,2.0,20,,12/22 實際：醋酸 1.9994、蔗糖 20.21
+C08,cal,2,calibration,sucrose,4.01,10,,12/22 實際：醋酸 4.0058、蔗糖 10.056
+C09,cal,2,calibration,sucrose,5.99,20,,12/22 實際：醋酸 5.9914、蔗糖 20.024
+C10,cal,4,calibration,sucrose,5.99,5,,12/22 實際：醋酸 5.9858、蔗糖 5.037
+C11,cal,1,calibration,sucrose,2.03,0,,12/22 實際：醋酸 2.0324、蔗糖 0.0
+C12,cal,2,calibration,sucrose,8.01,0,,12/22 實際：醋酸 8.006、蔗糖 0.0
+C13,cal,3,calibration,sucrose,4.01,20,,12/22 實際：醋酸 4.0115、蔗糖 20.059
+C14,cal,2,calibration,sucrose,2.01,5,,12/22 實際：醋酸 2.0092、蔗糖 5.005
+C15,cal,1,calibration,sucrose,8.03,20,,12/22 實際：醋酸 8.03、蔗糖 20.22
+C16,cal,3,calibration,sucrose,2.01,10,,12/22 實際：醋酸 2.0051、蔗糖 10.076
+D01,test,1,off-grid,sucrose,3.04,2.44,,12/29 實秤換算（目標 3／2.5）
+D02,test,1,off-grid,sucrose,5.01,7.52,,12/29 實秤換算（目標 5／7.5）
+D03,test,1,off-grid,sucrose,7.01,15.03,,12/29 實秤換算（目標 7／15）
+D04,test,2,off-grid,sucrose,3.02,7.58,,12/29 實秤換算（目標 3／7.5）
+D05,test,2,off-grid,sucrose,5.0,15.09,,12/29 實秤換算（目標 5／15）
+D06,test,2,off-grid,sucrose,7.02,2.54,,12/29 實秤換算（目標 7／2.5）
+D07,test,3,off-grid,sucrose,3.03,15.02,,12/29 實秤換算（目標 3／15）
+D08,test,3,off-grid,sucrose,4.99,2.56,,12/29 實秤換算（目標 5／2.5）
+D09,test,3,off-grid,sucrose,7.03,7.52,,12/29 實秤換算（目標 7／7.5）
+D10,test,4,repeat,sucrose,6.04,0.0,,12/29 實秤換算（目標 6／0）
+D11,test,4,repeat,sucrose,5.04,10.2,,12/29 實秤換算（目標 4／10；儲備液紀錄 2.588 g，應秤 2.05 g，待確認）
+D12,test,4,repeat,sucrose,2.05,20.0,,12/29 實秤換算（目標 2／20）
