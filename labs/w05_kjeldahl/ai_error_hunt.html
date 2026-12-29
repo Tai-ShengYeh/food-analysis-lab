@@ -76,261 +76,160 @@ button.pb:disabled{opacity:.5;cursor:default}
 <main>
 <div class="card"><p style="margin:0">下面 6 份解答是「AI 同學」（在老師電腦上跑的小型開源模型）寫的，原文照登，文字和排版都沒改。有的對、有的錯。每題判斷：這份解答對不對？錯在哪一步？正確答案是多少？說不出錯在哪就不要只猜「錯」。題目是凱氏氮滴定、空白扣除、氮換算蛋白質係數。</p><p class="noprint" style="margin:10px 0 0"><button class="pb" onclick="window.print()">列印</button></p></div>
 <div class="card"><div class="who"><div class="fld"><span>學號</span><input type="text" id="sid" autocomplete="off"></div><div class="fld"><span>姓名</span><input type="text" id="sname" autocomplete="off"></div><div class="fld full"><span>班級</span><select id="course"><option value="">請選班級</option><option>五專五甲 食品分析實驗二</option><option>四技 食品分析實驗</option><option>五專四 食品分析實驗一</option></select></div></div></div>
-<div class="card check"><h2>抓錯檢查清單</h2><ul><li>V 樣品 − V 空白</li><li>酸的 N、氮原子量 14.007、mL↔L</li><li>氮 → 蛋白質的換算係數（6.25、5.7…）</li><li>稀釋倍數與取樣量</li><li>三聚氰胺這類「非蛋白氮」的影響</li><li>每一步按計算機重算</li><li>有效數字與四捨五入</li><li>理由對不對，不只看結論</li></ul></div>
+<div class="card check"><h2>抓錯檢查清單</h2><ul><li>V 樣品 − V 空白</li><li>酸的 N、氮原子量 14.007、mL↔L</li><li>氮 → 蛋白質的換算係數（6.25、5.71、6.38…）</li><li>g/100 g 與 g/100 mL（乘密度）</li><li>濕基與乾基</li><li>三聚氰胺這類「非蛋白氮」的影響</li><li>每一步按計算機重算</li><li>有效數字與四捨五入</li><li>理由對不對，不只看結論</li></ul></div>
 <section class="card item" id="item1">
 <h2 class="it">第 1 題</h2>
-<div class="qbox">凱氏氮法測全脂奶粉的蛋白質。秤奶粉 0.5012 g 消化、蒸餾，氨用 4% 硼酸吸收，再用 0.1012 N 的標準 HCl 滴定，用掉 14.55 mL；空白試驗用掉 0.15 mL。氮原子量 14.007。%N = (V樣品 − V空白) × N_HCl × 14.007 ÷ (樣品重 mg) × 100；乳製品的氮換算係數是 6.38。請算 HCl 的毫當量數、氮的毫克數、%N 和粗蛋白質 %。</div>
+<div class="qbox">凱氏氮法測黃豆粉的蛋白質。秤黃豆粉 0.5000 g 消化、蒸餾，氨用 4% 硼酸吸收，再用 0.1000 N 的標準 HCl 滴定，用掉 20.15 mL；空白試驗用掉 0.15 mL。氮原子量 14.007。%N = (V樣品 − V空白) × N_HCl × 14.007 ÷ (樣品重 mg) × 100；黃豆的氮換算係數是 5.71。請算 HCl 的毫當量數、氮的毫克數、%N 和粗蛋白質 %。</div>
 <div class="lab">AI 同學的解答</div>
 <div class="cap">模型：gemma4:e4b</div>
-<div class="ai" id="ai1"><pre style="white-space:pre-wrap">這是一個典型的凱氏氮法（Kjeldahl&#x27;s method）的計算題，目的是利用滴定量來間接計算樣本中的氮含量，進而推算出蛋白質含量。
-
-我會一步一步為您詳細計算，並使用繁體中文說明。
+<div class="ai" id="ai1"><pre style="white-space:pre-wrap">同學你好，這是一個典型的食品化學分析問題，使用凱氏氮法來測量樣品中的氮含量，再換算成蛋白質含量。我會一步一步地為你詳細計算，請仔細看，這樣你就能掌握解題思路。
 
 ---
 
-### 題目資訊整理
+## 凱氏氮法計算步驟詳解
 
-* **樣品重量 ($W_{\text{sample}}$):** $0.5012 \text{ g}$
-* **滴定消耗體積（樣品， $V_{\text{sample}}$）:** $14.55 \text{ mL}$
-* **滴定消耗體積（空白， $V_{\text{blank}}$）:** $0.15 \text{ mL}$
-* **HCl 溶液濃度 ($N_{\text{HCl}}$):** $0.1012 \text{ N}$
-* **氮原子量 ($M_N$):** $14.007$
-* **乳製品氮換算係數 ($F$):** $6.38$
-* **計算公式（%N）:** $\%N = \frac{(V_{\text{sample}} - V_{\text{blank}}) \times N_{\text{HCl}} \times 14.007}{(\text{樣品重 } \text{mg})} \times 100$
+### 題目已知資訊整理：
 
----
-
-### 計算步驟
-
-#### 步驟一：計算 HCl 的毫當量數 (Milliequivalents of HCl)
-
-在凱氏氮法中，滴定的量（毫當量）是根據使用的標準溶液的濃度和體積來計算的。
-
-**毫當量 (mEq) = 溶液濃度 ($\text{N}$ 或 $\text{meq/mL}$) $\times$ 體積 ($\text{mL}$)**
-
-1. **計算淨滴定體積 $(\Delta V)$:**
-   $$\Delta V = V_{\text{sample}} - V_{\text{blank}}$$
-   $$\Delta V = 14.55 \text{ mL} - 0.15 \text{ mL} = 14.40 \text{ mL}$$
-
-2. **計算 HCl 的毫當量數 (基於淨滴定體積):**
-   $$\text{毫當量}_{\text{HCl}} = \Delta V \times N_{\text{HCl}}$$
-   $$\text{毫當量}_{\text{HCl}} = 14.40 \text{ mL} \times 0.1012 \text{ meq/mL}$$
-   $$\text{毫當量}_{\text{HCl}} = 1.45728 \text{ meq}$$
-
-**答案 1：HCl 的毫當量數為 $1.4573 \text{ meq}$** (四捨五入到四位有效數字)
-
-***
-
-#### 步驟二：計算氮的毫克數 (Milligrams of Nitrogen, $\text{mg N}$)
-
-在凱氏氮法中，因為 $\text{N}$ 離子在滴定過程中與 $\text{H}^+$ 發生反應，所以 $\text{N}$ 的毫當量數等於 $\text{HCl}$ 的毫當量數。
-
-**$\text{mg N} = \text{毫當量}_{\text{HCl}} \times \frac{\text{原子量}_{\text{N}}}{\text{價數}}$**
-
-* **注意：** 在這個計算中，$\text{HCl}$ 的濃度已用 $\text{N}$ (當量) 表示，所以 $\text{HCl}$ 的一個毫當量就對應於一個 $\text{H}^+$ 的毫當量。我們需要將這個毫當量轉換為 $\text{N}$ 的質量。
-* 由於 $\text{N}$ 的原子量是 $14.007$，且我們使用的 $\text{N}$ 換算係數（或直接根據反應，N 的價數為 1），可以直接使用以下邏輯：
-$$\text{mg N} = \text{毫當量}_{\text{HCl}} \times \frac{\text{原子量}_{\text{N}}}{1000}$$
-(因為 $1 \text{ meq}$ 相當於 $1 \text{ mg}$ 當溶質的價數，且我們要換算到 $\text{mg}$ 質量)
-
-**更簡潔的理解 (使用公式中的結構)：**
-公式中已經將 $\text{N}_{\text{HCl}}$ 和 $14.007$ 結合起來了。我們需要先將 $\text{mg N}$ 獨立計算出來，以驗證後續的 $\%N$ 計算。
-
-$$\text{mg N} = (\Delta V \times N_{\text{HCl}}) \times \frac{M_N}{1000}$$
-$$\text{mg N} = (14.40 \text{ mL} \times 0.1012 \text{ meq/mL}) \times \frac{14.007}{1000}$$
-$$\text{mg N} = 1.45728 \text{ meq} \times 0.014007 \text{ mg/meq}$$
-$$\text{mg N} = 0.020417 \text{ mg}$$
-
-**答案 2：氮的毫克數為 $0.0204 \text{ mg}$** (四捨五入到四位有效數字)
-
-***
-
-#### 步驟三：計算 %N (Nitrogen Percentage)
-
-使用題目給定的公式進行計算。
-
-$$\%N = \frac{(V_{\text{sample}} - V_{\text{blank}}) \times N_{\text{HCl}} \times 14.007}{(\text{樣品重 } \text{mg})} \times 100$$
-
-首先，將樣品重量從 $\text{g}$ 轉換為 $\text{mg}$：
-$$\text{樣品重 } (\text{mg}) = 0.5012 \text{ g} \times 1000 \text{ mg/g} = 501.2 \text{ mg}$$
-
-現在代入公式：
-$$\%N = \frac{(14.55 - 0.15) \times 0.1012 \times 14.007}{501.2} \times 100$$
-$$\%N = \frac{14.40 \times 0.1012 \times 14.007}{501.2} \times 100$$
-$$\%N = \frac{20.4172}{501.2} \times 100$$
-$$\%N = 0.04071 \times 100$$
-$$\%N = 4.071 \%$$
-
-**答案 3：$\%N$ 為 $4.07\%$** (四捨五入到三位小數)
-
-***
-
-#### 步驟四：計算粗蛋白質百分比 (Crude Protein, %)
-
-使用氮換算係數 ($F$) 來計算蛋白質含量。
-
-$$\text{粗蛋白質} (\% \text{P}) = \%N \times F$$
-$$\text{粗蛋白質} (\% \text{P}) = 4.071\% \times 6.38$$
-$$\text{粗蛋白質} (\% \text{P}) = 25.966 \%$$
-
-**答案 4：粗蛋白質為 $25.97\%$** (四捨五入到兩位小數)
+1. **樣品重量 ($\text{W}_{\text{sample}}$):** $0.5000 \text{ g}$
+2. **樣品中消耗的 $\text{HCl}$ 體積 ($\text{V}_{\text{sample}}$):** $20.15 \text{ mL}$
+3. **空白試驗消耗的 $\text{HCl}$ 體積 ($\text{V}_{\text{blank}}$):** $0.15 \text{ mL}$
+4. **$\text{HCl}$ 濃度 ($\text{N}_{\text{HCl}}$):** $0.1000 \text{ N}$ (即 $0.1000 \text{ 毫等當量/mL}$)
+5. **氮原子量 ($\text{M}_{\text{N}}$):** $14.007$
+6. **黃豆氮換算係數 ($\text{F}$):** $5.71$
+7. **公式：** $\%\text{N} = \frac{(\text{V}_{\text{sample}} - \text{V}_{\text{blank}}) \times \text{N}_{\text{HCl}} \times 14.007}{\text{樣品重 (mg)}} \times 100$
 
 ---
 
-### 最終答案總結
+### 步驟一：計算樣品中實際消耗的 $\text{HCl}$ 體積 ($\text{V}_{\text{net}}$)
 
-1. **HCl 的毫當量數:** $1.457 \text{ meq}$
-2. **氮的毫克數:** $0.0204 \text{ mg}$
-3. **$\%N$ (氮百分比):** $4.07 \%$
-4. **粗蛋白質 $\%$ (Crude Protein):** $25.97 \%$</pre></div>
+首先，必須扣除空白試驗消耗的體積，以得到純粹由樣品產生的氮量。
+
+$$\text{V}_{\text{net}} = \text{V}_{\text{sample}} - \text{V}_{\text{blank}}$$
+$$\text{V}_{\text{net}} = 20.15 \text{ mL} - 0.15 \text{ mL}$$
+$$\mathbf{\text{V}_{\text{net}} = 20.00 \text{ mL}}$$
+
+---
+
+### 步驟二：計算 $\text{HCl}$ 的毫當量數 (meq)
+
+「毫當量數」指的是溶液中特定試劑的毫摩爾量（$\text{mmol}$）或毫等當量 ($\text{meq}$)。在滴定中，$\text{N}$ (Normality, 當量數) 直接告訴我們每單位體積有多少當量。
+
+$$\text{毫當量數} = \text{V}_{\text{net}} \times \text{N}_{\text{HCl}}$$
+$$\text{毫當量數} = 20.00 \text{ mL} \times 0.1000 \text{ meq/mL}$$
+$$\mathbf{\text{HCl} \text{ 的毫當量數} = 2.000 \text{ meq}}$$
+
+---
+
+### 步驟三：計算樣品中氮的毫克數 ($\text{mg}_{\text{N}}$)
+
+在凱氏氮法中，生成的 $\text{NH}_3$ 最終會被 $\text{HCl}$ 中和，$\text{HCl}$ 的毫當量數等於樣品中氮的毫當量數。
+
+**1. 轉換單位：** 我們需要將 $\text{meq}$ 轉換成 $\text{mg}$。
+*   $\text{meq}$ (毫等當量) $\rightarrow \text{mmol}$ (毫摩爾)
+    $$\text{mmol}_{\text{N}} = \text{meq}_{\text{N}} = 2.000 \text{ mmol}$$
+*   $\text{mmol}$ $\rightarrow \text{mg}$ (使用氮的原子量 $\text{M}_{\text{N}} = 14.007$)
+    $$\text{mg}_{\text{N}} = \text{mmol}_{\text{N}} \times \text{M}_{\text{N}} \times \frac{1 \text{ mg}}{1 \text{ mmol}}$$
+    $$\text{mg}_{\text{N}} = 2.000 \text{ mmol} \times 14.007 \text{ mg/mmol}$$
+    $$\mathbf{\text{氮的毫克數} = 28.014 \text{ mg}}$$
+
+---
+
+### 步驟四：計算樣品中的氮百分比 ($\%\text{N}$)
+
+使用題目提供的公式進行計算：
+
+$$\%\text{N} = \frac{(\text{V}_{\text{sample}} - \text{V}_{\text{blank}}) \times \text{N}_{\text{HCl}} \times 14.007}{\text{樣品重 (mg)}} \times 100$$
+
+**注意：** 題目公式中，$\text{樣品重}$ 的單位必須是 $\text{mg}$。
+$$\text{樣品重 (mg)} = 0.5000 \text{ g} \times 1000 \text{ mg/g} = 500.0 \text{ mg}$$
+
+代入數值：
+$$\%\text{N} = \frac{(20.00 \text{ mL}) \times (0.1000 \text{ meq/mL}) \times (14.007 \text{ mg/meq})}{500.0 \text{ mg}} \times 100$$
+$$\%\text{N} = \frac{28.014}{500.0} \times 100$$
+$$\%\text{N} = 0.056028 \times 100$$
+$$\mathbf{\%\text{N} = 5.603\%}$$ (四位有效數字取到 $\text{5.603\%}$)
+
+---
+
+### 步驟五：計算粗蛋白質百分比 ($\text{Protein}$)
+
+使用黃豆的氮換算係數 ($\text{F} = 5.71$)：
+
+$$\text{粗蛋白質} (\%) = \%\text{N} \times \text{氮換算係數}$$
+$$\text{粗蛋白質} (\%) = 5.603\% \times 5.71$$
+$$\mathbf{\text{粗蛋白質} = 31.99\%}$$
+
+---
+
+## 最終答案總結
+
+| 項目 | 計算結果 | 單位 |
+| :--- | :--- | :--- |
+| **HCl 的毫當量數** | $2.000$ | $\text{meq}$ |
+| **氮的毫克數** | $28.014$ | $\text{mg}$ |
+| **氮百分比 ($\%\text{N}$)** | $5.603$ | $\%$ |
+| **粗蛋白質百分比 ($\text{Protein}$)** | $31.99$ | $\%$ |</pre></div>
 <div class="mine" id="mine1"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v1" value="對"> 對</label><label class="opt"><input type="radio" name="v1" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c1" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c1" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c1" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why1"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans1"></div></div>
 </section>
 <section class="card item" id="item2">
 <h2 class="it">第 2 題</h2>
-<div class="qbox">凱氏氮法測麵粉。秤麵粉 1.0035 g，用 0.1005 N 標準 HCl 滴定，用掉 16.20 mL；空白 0.12 mL。氮原子量 14.007，小麥的氮換算係數是 5.7。請算 %N 和粗蛋白質 %。如果有人用一般係數 6.25，蛋白質會多算幾個百分點？這批麵粉的水分是 12.0%，麵粉業習慣用「14% 水分基準」報告蛋白質（換算：蛋白質 ×（100 − 14）÷（100 − 實測水分）），請算 5.7 係數下 14% 水分基準的蛋白質 %。</div>
+<div class="qbox">凱氏氮法測豆漿。取 10.00 mL 豆漿（密度 1.020 g/mL）整份消化、蒸餾，氨用 4% 硼酸吸收，用 0.1000 N 標準 HCl 滴定，用掉 20.25 mL；空白 0.25 mL。氮原子量 14.007，黃豆的氮換算係數是 5.71。請算豆漿的 %N（以重量計）、蛋白質 g/100 g，以及 g/100 mL。</div>
 <div class="lab">AI 同學的解答</div>
-<div class="cap">模型：gemma4:e4b</div>
-<div class="ai" id="ai2"><pre style="white-space:pre-wrap">同學你好，這是一道典型的食品分析中利用凱氏氮法（Kjeldahl method）來測定蛋白質含量的計算題。這類題目需要仔細掌握化學滴定的計算、氮含量換算以及食品報告標準的換算。
+<div class="cap">模型：gpt-oss:20b</div>
+<div class="ai" id="ai2"><pre style="white-space:pre-wrap">**1. 先算出豆漿中氮的質量**
 
-我會將整個過程一步一步為你詳細解析，請務必跟著每一步驟思考，這樣下次遇到類似題目就能自己解了。
-
----
-
-### 📝 題目已知資料整理
-
-*   **樣品重量 ($W_{sample}$):** $1.0035 \text{ g}$
-*   **標準溶液濃度 ($N_{HCl}$):** $0.1005 \text{ N}$
-*   **滴定體積 (樣品) ($V_{sample}$):** $16.20 \text{ mL}$
-*   **滴定體積 (空白) ($V_{blank}$):** $0.12 \text{ mL}$
-*   **氮原子量 ($AW_N$):** $14.007$
-*   **氮換算係數 (本題使用) ($F_{N, 5.7}$):** $5.7$
-*   **氮換算係數 (比較使用) ($F_{N, 6.25}$):** $6.25$
-*   **實測水分 ($M_{water, actual}$):** $12.0\%$
-*   **報告標準水分 ($M_{water, report}$):** $14\%$
+| 參數 | 數值 | 計算式 | 結果 |
+|------|------|--------|------|
+| HCl 的濃度 | 0.1000 N | — | — |
+| 標準 HCl 滴定體積（樣品） | 20.25 mL = 0.02025 L | 0.1000 N × 0.02025 L | 0.002025 eq |
+| 標準 HCl 滴定體積（空白） | 0.25 mL = 0.00025 L | 0.1000 N × 0.00025 L | 0.000025 eq |
+| **有效 HCl 量** |  | 0.002025 eq – 0.000025 eq | **0.002000 eq** |
+| 1 eq 的 HCl 能中和 1 mol NH₃ |  | — | — |
+| NH₃ 的摩爾數 |  | 0.002000 eq | **0.002000 mol** |
+| 氮的摩爾質量 | 14.007 g mol⁻¹ |  | — |
+| **氮的質量** |  | 0.002000 mol × 14.007 g mol⁻¹ | **0.028014 g** |
 
 ---
 
-### 🔬 第一部分：計算 $\text{\%N}$ (氮百分比)
+**2. 取樣量與樣品質量**
 
-凱氏氮法的原理是利用已知濃度的酸溶液滴定樣品中含有的氮（經過化學轉化後），從而確定樣品中氮的量。
-
-**步驟 1：計算實際使用的 $\text{HCl}$ 體積 ($V_{actual}$)**
-
-$$\text{實際使用的體積} = \text{樣品滴定體積} - \text{空白滴定體積}$$
-$$V_{actual} = V_{sample} - V_{blank}$$
-$$V_{actual} = 16.20 \text{ mL} - 0.12 \text{ mL} = 16.08 \text{ mL}$$
-
-**步驟 2：計算樣品中氮的毫克數 ($\text{mg N}$)**
-
-根據滴定法，物質的毫克數可以透過 $\text{N}$ (當量數) 乘以溶液的當量濃度 ($\text{N}$) $\times$ 體積來計算。
-
-$$\text{樣品中氮的毫克數} (\text{mg N}) = \text{溶液的當量濃度} (\text{N}) \times \text{實際體積} (\text{mL}) \times \text{樣品重量} (\text{g}) \times \text{換算係數}$$
-
-**⚠️ 注意：** 在此類問題中，由於題目已經給定了標準溶液的 $\text{N}$ (當量數)，且我們已知樣品的重量，我們可以利用標準滴定關係式來推導。更簡潔的方法是利用滴定反應的等摩爾關係。
-
-$$\text{樣品中 $\text{N}$ 的質量} (\text{g}) = \frac{\text{標準溶液的當量濃度} (\text{N}) \times \text{實際體積} (\text{mL})}{\text{樣品重量} (\text{g})} \times \frac{1}{1000} \times \text{換算係數}$$
-
-**【簡化且標準的計算公式 (基於 $\text{N}$ 的定義)】**
-
-$$\text{\%N} = \frac{\text{N} \times V_{actual} \times F_{N}}{\text{樣品重量} (\text{g}) \times 1000 \times 100} \times 100$$
-
-**【使用 $\text{mg}$ 單位計算 ($\text{mg N}$ / $\text{g 樣品}$)】**
-
-$$\text{樣品中 $\text{N}$ 的毫克數} (\text{mg N}) = \text{N} (\text{eq/L}) \times V_{actual} (\text{L}) \times \text{樣品重量} (\text{g}) \times \text{換算係數} \times \text{因子}$$
-*(此處需小心單位換算，最穩妥的方法是利用 $\text{N} \times \text{V}$ 得到 $\text{meq}$，再轉 $\text{mg}$)*
-
-**✅ 採用最直觀的「當量數」計算方法：**
-
-$$\text{樣品中 $\text{N}$ 的質量} (\text{g}) = \frac{(\text{標準溶液濃度} (\text{N}) \times V_{actual} (\text{L}))}{\text{樣品重量} (\text{g})} \times \text{換算係數} \times \text{常數}$$
-
-**採用標準的食品分析公式 (此公式已經將 $\text{N}$、體積、重量、係數都整合)：**
-
-$$\text{\%N} = \frac{N \times V_{actual} \times F_N}{\text{樣品重量} \times 1000}$$
-
-*   $N = 0.1005 \text{ N}$
-*   $V_{actual} = 16.08 \text{ mL}$
-*   $F_N = 5.7$
-*   $W_{sample} = 1.0035 \text{ g}$
-
-$$\text{\%N} = \frac{0.1005 \times 16.08 \times 5.7}{1.0035 \times 1000}$$
-$$\text{\%N} = \frac{9.174212}{1003.5}$$
-$$\text{\%N} \approx 0.0091424 \times 100$$
-$$\text{\%N} \approx 0.91424\%$$
-
-**$\text{\%N}$ 答案： $\mathbf{0.914\%}$ (保留三位有效數字)**
+| 參數 | 數值 | 計算式 | 結果 |
+|------|------|--------|------|
+| 取樣體積 | 10.00 mL | — | — |
+| 豆漿密度 | 1.020 g mL⁻¹ | — | — |
+| **樣品質量** |  | 10.00 mL × 1.020 g mL⁻¹ | **10.20 g** |
 
 ---
 
-### 🧪 第二部分：計算粗蛋白質 $\text{\%}$ (使用 $F_{N, 5.7}$)
+**3. 計算豆漿中的 %N（以重量計）**
 
-蛋白質含量是基於氮含量的換算。
-
-$$\text{粗蛋白質 (\%)} = \text{\%N} \times \text{氮換算係數} (F_N)$$
-$$\text{粗蛋白質 (\%)} = 0.91424\% \times 5.7$$
-$$\text{粗蛋白質 (\%)} \approx 5.2292\%$$
-
-**粗蛋白質 $\text{\%}$ 答案 (使用 $F_{N, 5.7}$): $\mathbf{5.23\%}$**
+\[
+\%N = \frac{\text{氮質量}}{\text{樣品質量}}\times 100
+     = \frac{0.028014\,\text{g}}{10.20\,\text{g}}\times 100
+     = 0.2748\%
+\]
 
 ---
 
-### 📊 第三部分：比較使用一般係數 $6.25$ 的蛋白質含量
+**4. 計算蛋白質含量**
 
-如果使用一般係數 $F_{N, 6.25}$，蛋白質含量會是多少？
-
-$$\text{蛋白質 (\%)} = \text{\%N} \times 6.25$$
-$$\text{蛋白質 (\%)} = 0.91424\% \times 6.25$$
-$$\text{蛋白質 (\%)} \approx 5.7140\%$$
-
-**蛋白質多算幾個百分點？**
-
-$$\text{差異} = 5.7140\% - 5.2292\%$$
-$$\text{差異} = 0.4848\%$$
-
-**回答：** 使用一般係數 $6.25$，蛋白質會多算約 $\mathbf{0.48}$ **百分點**。
+| 參數 | 數值 | 計算式 | 結果 |
+|------|------|--------|------|
+| 黃豆蛋白質換算係數 | 5.71 | — | — |
+| **蛋白質 g/100 g** |  | 0.2748 % × 5.71 | **1.569 g** |
+| **蛋白質 g/100 mL** |  | 1.569 g ÷ 10 mL × 100 mL | **15.69 g** |
 
 ---
 
-### 💧 第四部分：計算 $14\%$ 水分基準的蛋白質 $\text{\%}$ (使用 $F_{N, 5.7}$)
+### 最終答案
 
-這個計算是將「實際測得的蛋白質含量」（基於 $12\%$ 水分）換算成「以 $14\%$ 水分報告的標準值」。
+| 量測項 | 結果 |
+|--------|------|
+| **%N（以重量計）** | **0.2748 %** |
+| **蛋白質 g/100 g** | **1.57 g** |
+| **蛋白質 g/100 mL** | **15.7 g** |
 
-**步驟 1：計算實際的乾物質含量 ($\text{Dry Matter \%}$)**
-
-$$\text{乾物質} (\text{\%}) = 100\% - \text{實測水分} (\text{\%})$$
-$$\text{乾物質} = 100\% - 12.0\% = 88.0\%$$
-
-**步驟 2：計算實際的蛋白質含量（基於乾物質的比例）**
-
-我們已經算出蛋白質是 $5.2292\%$（這是整個樣品中蛋白質的比例）。
-
-$$\text{蛋白質在乾物質中的比例} = \frac{\text{蛋白質 (\%)}}{\text{乾物質 (\%)}}$$
-$$\text{蛋白質在乾物質中的比例} = \frac{5.2292}{88.0} \approx 0.059423$$
-
-**步驟 3：套用換算公式**
-
-題目給的換算公式是：
-$$\text{報告值} = \text{實際值} \times \frac{(100 - M_{report})}{(100 - M_{actual})}$$
-
-*   $\text{實際值} = 5.2292\%$ (基於 $12\%$ 水分測得的蛋白質)
-*   $M_{report} = 14\%$
-*   $M_{actual} = 12\%$
-
-$$\text{報告蛋白質 (\%)} = 5.2292\% \times \frac{(100 - 14)}{(100 - 12)}$$
-$$\text{報告蛋白質 (\%)} = 5.2292\% \times \frac{86}{88}$$
-$$\text{報告蛋白質 (\%)} = 5.2292\% \times 0.97727$$
-$$\text{報告蛋白質 (\%)} \approx 5.1099\%$$
-
-**$14\%$ 水分基準的蛋白質 $\text{\%}$ 答案 (使用 $F_{N, 5.7}$): $\mathbf{5.11\%}$**
-
----
-
-### 🌟 最終答案總結
-
-請注意，在報告最終答案時，請根據題目要求保留適當的小數位數（通常是兩位或三位）。
-
-1.  **$\text{\%N}$ (氮百分比):** $\mathbf{0.914\%}$
-2.  **粗蛋白質 $\text{\%}$ (使用 $F_{N, 5.7}$):** $\mathbf{5.23\%}$
-3.  **使用 $6.25$ 係數時，多算百分點:** $\mathbf{0.48}$ **百分點**
-4.  **$14\%$ 水分基準的蛋白質 $\text{\%}$ (使用 $F_{N, 5.7}$):** $\mathbf{5.11\%}$</pre></div>
+&gt; *備註：所有數值已四捨五入到小數點後兩位。*</pre></div>
 <div class="mine" id="mine2"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v2" value="對"> 對</label><label class="opt"><input type="radio" name="v2" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c2" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c2" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c2" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why2"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans2"></div></div>
 </section>
 <section class="card item" id="item3">
@@ -413,10 +312,75 @@ $$\text{報告蛋白質 (\%)} \approx 5.1099\%$$
 </section>
 <section class="card item" id="item4">
 <h2 class="it">第 4 題</h2>
+<div class="qbox">凱氏氮法測得一包魚鬆的含氮量是 4.80%（以原樣品重量計，也就是濕基），氮換算係數用 6.25。另外用烘箱法測得這包魚鬆的水分是 20.0%。請算粗蛋白質 %（濕基），以及換算成乾基的蛋白質 %（每 100 g 乾物含多少 g 蛋白質）。</div>
+<div class="lab">AI 同學的解答</div>
+<div class="cap">模型：gpt-oss:20b</div>
+<div class="ai" id="ai4"><pre style="white-space:pre-wrap">**題目重點回顧**  
+
+| 參數 | 內容 | 計算方式 |
+|------|------|----------|
+| 含氮量（濕基） | 4.80 % | 直接給出 |
+| 氮換算係數 | 6.25 | 1 g N → 6.25 g 蛋白質 |
+| 水分 | 20.0 % | 由烘箱法得到 |
+
+我們要算：
+
+1. **粗蛋白質（濕基） %**  
+2. **換算成乾基的蛋白質 %**（即每 100 g 乾物中含多少 g 蛋白質）
+
+---
+
+## 1. 濕基蛋白質 %  
+
+濕基含氮 4.80 % → 4.80 g N / 100 g 樣品  
+
+使用氮換算係數 6.25：
+
+\[
+\text{蛋白質（濕基）} = 4.80\% \times 6.25 = 30.00\%
+\]
+
+&gt; **答案 1**：**30 % 蛋白質（濕基）**  
+
+---
+
+## 2. 乾基蛋白質 %  
+
+### 步驟 A：計算乾重比例  
+
+水分 20.0 % → 乾重佔 100 % – 20.0 % = **80.0 %**  
+即：每 100 g 濕樣品中，乾重為 80 g。
+
+### 步驟 B：計算蛋白質在乾重中的比例  
+
+在 100 g 濕樣品中，蛋白質為 30 g（由上一步算得）。  
+這 30 g 蛋白質分佈在 80 g 乾重上。
+
+\[
+\text{蛋白質（乾基）} = \frac{30\,\text{g}}{80\,\text{g}} \times 100\% = 37.5\%
+\]
+
+&gt; **答案 2**：**37.5 % 蛋白質（乾基）**  
+&gt; 或者說：**每 100 g 乾物中含 37.5 g 蛋白質**。
+
+---
+
+### 小結
+
+| 參數 | 結果 |
+|------|------|
+| 粗蛋白質（濕基） | 30.0 % |
+| 粗蛋白質（乾基） | 37.5 % (即 100 g 乾物中 37.5 g 蛋白質) |
+
+這樣就完成了所有計算。祝你實驗順利！</pre></div>
+<div class="mine" id="mine4"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v4" value="對"> 對</label><label class="opt"><input type="radio" name="v4" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c4" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c4" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c4" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why4"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans4"></div></div>
+</section>
+<section class="card item" id="item5">
+<h2 class="it">第 5 題</h2>
 <div class="qbox">某批奶粉真正的蛋白質只有 21.5%（凱氏氮法，係數 6.38）。不肖業者想加三聚氰胺（含氮 66.63%），讓凱氏氮法算出來的「蛋白質」變成 26.0%。做法是 x g 三聚氰胺加 (100 − x) g 奶粉，混合後總共 100 g。請算原奶粉和目標的 %N、x 是多少（也就是三聚氰胺佔混合物的 %），每公斤混合物含多少 g 三聚氰胺，以及混合後真正的蛋白質是多少 %。</div>
 <div class="lab">AI 同學的解答</div>
 <div class="cap">模型：gpt-oss:20b</div>
-<div class="ai" id="ai4"><pre style="white-space:pre-wrap">**題目說明**
+<div class="ai" id="ai5"><pre style="white-space:pre-wrap">**題目說明**
 
 - 原始奶粉的真實蛋白質 = **21.5 %**  
   → 以凱氏氮法計算的蛋白質係數 = **6.38**  
@@ -503,137 +467,6 @@ x &amp;\approx 1.11\;\text{g}
 | 混合後真正蛋白質 % | **20.1 %** (≈20.08 %) |
 
 這樣就能把凱氏氮法計算出的「蛋白質」從 21.5 % 提升到 26.0 %，但實際蛋白質含量仍只剩 20.1 %。</pre></div>
-<div class="mine" id="mine4"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v4" value="對"> 對</label><label class="opt"><input type="radio" name="v4" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c4" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c4" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c4" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why4"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans4"></div></div>
-</section>
-<section class="card item" id="item5">
-<h2 class="it">第 5 題</h2>
-<div class="qbox">凱氏氮法測鮮乳。取 5.00 mL 鮮乳（密度 1.030 g/mL）消化後，把消化液定容到 100 mL，取其中 20 mL 蒸餾，氨用 4% 硼酸 25 mL 吸收，用 0.0500 N 標準 HCl 滴定，用掉 7.71 mL；空白 0.10 mL。氮原子量 14.007，乳製品係數 6.38。請算鮮乳的 %N（以重量計）、蛋白質 g/100 g，以及 g/100 mL。</div>
-<div class="lab">AI 同學的解答</div>
-<div class="cap">模型：gpt-oss:20b</div>
-<div class="ai" id="ai5"><pre style="white-space:pre-wrap">**概念說明**  
-凱氏氮法的測試流程大致如下：
-
-1. **取樣**：取 5.00 mL 鮮乳（密度 1.030 g mL⁻¹） → 5.00 mL × 1.030 g mL⁻¹ = **5.15 g** 鮮乳。  
-2. **消化**：把消化液定容至 100 mL。  
-3. **吸收**：取 20 mL 消化液，加入 25 mL 4 % 硼酸，吸收氨氣。  
-4. **滴定**：用 0.0500 N 標準 HCl 滴定，消耗 7.71 mL，空白（對照）滴定量為 0.10 mL。  
-5. **計算**：  
-   * 先算出實際消耗的 HCl（扣除空白）→ 得到氮的摩爾數。  
-   * 轉換成氮的質量 → 得到樣品中氮的質量。  
-   * 以樣品質量算出 %N。  
-   * 乘以蛋白質係數 6.38 得到蛋白質質量（g/100 g）。  
-   * 轉換成 100 mL 鮮乳的蛋白質含量（g/100 mL）。
-
-下面一步一步算。
-
----
-
-## 1. 先算 HCl 的摩爾數
-
-### a. 乾淨消耗量（扣除空白）
-\[
-V_{\text{HCl,實際}} = 7.71 \text{ mL} - 0.10 \text{ mL} = 7.61 \text{ mL}
-\]
-
-### b. 轉成升
-\[
-V_{\text{HCl,實際}} = 7.61 \text{ mL} = 0.00761 \text{ L}
-\]
-
-### c. 取等價數（等價數 = 正規度 × 体積）
-\[
-E_{\text{HCl}} = 0.0500 \text{ N} \times 0.00761 \text{ L}
-              = 0.0003805 \text{ eq}
-\]
-
-對於 HCl，1 eq = 1 mol（因為 HCl 只提供一個 H⁺）。  
-所以氮的摩爾數 \(n_{\text{N}}\) 也是：
-
-\[
-n_{\text{N}} = 0.0003805 \text{ mol}
-\]
-
----
-
-## 2. 轉成氮的質量
-
-\[
-m_{\text{N}} = n_{\text{N}} \times M_{\text{N}}
-             = 0.0003805 \text{ mol} \times 14.007 \text{ g mol}^{-1}
-             = 0.005330 \text{ g}
-\]
-
----
-
-## 3. 計算鮮乳中氮的百分比（%N）
-
-樣品質量 \(m_{\text{樣品}} = 5.15 \text{ g}\)
-
-\[
-\%N = \frac{m_{\text{N}}}{m_{\text{樣品}}} \times 100
-    = \frac{0.005330}{5.15} \times 100
-    = 0.1035 \%
-\]
-
-四捨五入到小數點後兩位：
-
-\[
-\boxed{\%N = 0.10 \%}
-\]
-
----
-
-## 4. 計算蛋白質含量 g/100 g
-
-蛋白質係數 \(K = 6.38\)
-
-\[
-\text{蛋白質 (g/100 g)} = \%N \times K
-                        = 0.1035 \times 6.38
-                        = 0.661 \text{ g}
-\]
-
-四捨五入到小數點後兩位：
-
-\[
-\boxed{0.66 \text{ g蛋白質/100 g鮮乳}}
-\]
-
----
-
-## 5. 計算蛋白質含量 g/100 mL
-
-先算 100 mL 鮮乳的質量（密度 1.030 g mL⁻¹）：
-
-\[
-m_{100\,\text{mL}} = 100 \text{ mL} \times 1.030 \text{ g mL}^{-1}
-                   = 103.0 \text{ g}
-\]
-
-蛋白質質量（g） = \(\frac{0.661 \text{ g}}{100 \text{ g}} \times 103.0 \text{ g}\)
-
-\[
-= 0.00661 \times 103.0
-= 0.681 \text{ g}
-\]
-
-四捨五入到小數點後兩位：
-
-\[
-\boxed{0.68 \text{ g蛋白質/100 mL鮮乳}}
-\]
-
----
-
-## 結論
-
-| 參數 | 結果 |
-|------|------|
-| %N（重量） | **0.10 %** |
-| 蛋白質 g/100 g | **0.66 g** |
-| 蛋白質 g/100 mL | **0.68 g** |
-
-這些就是按照凱氏氮法、給定數據和乳製品係數計算出的鮮乳蛋白質含量。</pre></div>
 <div class="mine" id="mine5"><div><b>這份解答：</b><label class="opt"><input type="radio" name="v5" value="對"> 對</label><label class="opt"><input type="radio" name="v5" value="錯"> 錯</label></div><div class="conf"><b>我的把握：</b><label class="opt"><input type="radio" name="c5" value="1"> 用猜的</label><label class="opt"><input type="radio" name="c5" value="2"> 有點把握</label><label class="opt"><input type="radio" name="c5" value="3"> 很確定</label></div><div class="fld"><span>錯在哪一步？為什麼？（選「對」可以不寫）</span><textarea id="why5"></textarea></div><div class="fld"><span>正確答案</span><input type="text" id="ans5"></div></div>
 </section>
 <section class="card item" id="item6">
@@ -756,8 +589,8 @@ $$\%N = (14.63 - 0.12) \times 0.0500 \times 14.007 \div 498.6 \times 100 = 2.04\
 </section>
 <div class="card noprint"><div class="mine" id="oaibox" style="border:0;margin:0 0 12px;padding:0"><b>這次作答有沒有用其他 AI 工具（ChatGPT、Gemini 等）？</b><div class="cap">照實填就好，不影響分數，老師只是想知道大家怎麼做。</div><label class="opt"><input type="radio" name="oai" value="沒有"> 沒有</label><label class="opt"><input type="radio" name="oai" value="查觀念"> 有，用來查觀念或公式</label><label class="opt"><input type="radio" name="oai" value="貼題目"> 有，把題目或解答貼給它</label></div><button class="pb" id="send">送出給老師</button><div class="msg" id="msg"></div><p class="cap" style="margin:8px 0 0">作答會自動存在這台裝置上；按「送出給老師」才會交出去。</p></div>
 </main>
-<script type="application/json" id="data">[{"no": 1, "src": "gemma4-e4b-nothink_K1_22", "response": "這是一個典型的凱氏氮法（Kjeldahl's method）的計算題，目的是利用滴定量來間接計算樣本中的氮含量，進而推算出蛋白質含量。\n\n我會一步一步為您詳細計算，並使用繁體中文說明。\n\n---\n\n### 題目資訊整理\n\n* **樣品重量 ($W_{\\text{sample}}$):** $0.5012 \\text{ g}$\n* **滴定消耗體積（樣品， $V_{\\text{sample}}$）:** $14.55 \\text{ mL}$\n* **滴定消耗體積（空白， $V_{\\text{blank}}$）:** $0.15 \\text{ mL}$\n* **HCl 溶液濃度 ($N_{\\text{HCl}}$):** $0.1012 \\text{ N}$\n* **氮原子量 ($M_N$):** $14.007$\n* **乳製品氮換算係數 ($F$):** $6.38$\n* **計算公式（%N）:** $\\%N = \\frac{(V_{\\text{sample}} - V_{\\text{blank}}) \\times N_{\\text{HCl}} \\times 14.007}{(\\text{樣品重 } \\text{mg})} \\times 100$\n\n---\n\n### 計算步驟\n\n#### 步驟一：計算 HCl 的毫當量數 (Milliequivalents of HCl)\n\n在凱氏氮法中，滴定的量（毫當量）是根據使用的標準溶液的濃度和體積來計算的。\n\n**毫當量 (mEq) = 溶液濃度 ($\\text{N}$ 或 $\\text{meq/mL}$) $\\times$ 體積 ($\\text{mL}$)**\n\n1. **計算淨滴定體積 $(\\Delta V)$:**\n   $$\\Delta V = V_{\\text{sample}} - V_{\\text{blank}}$$\n   $$\\Delta V = 14.55 \\text{ mL} - 0.15 \\text{ mL} = 14.40 \\text{ mL}$$\n\n2. **計算 HCl 的毫當量數 (基於淨滴定體積):**\n   $$\\text{毫當量}_{\\text{HCl}} = \\Delta V \\times N_{\\text{HCl}}$$\n   $$\\text{毫當量}_{\\text{HCl}} = 14.40 \\text{ mL} \\times 0.1012 \\text{ meq/mL}$$\n   $$\\text{毫當量}_{\\text{HCl}} = 1.45728 \\text{ meq}$$\n\n**答案 1：HCl 的毫當量數為 $1.4573 \\text{ meq}$** (四捨五入到四位有效數字)\n\n***\n\n#### 步驟二：計算氮的毫克數 (Milligrams of Nitrogen, $\\text{mg N}$)\n\n在凱氏氮法中，因為 $\\text{N}$ 離子在滴定過程中與 $\\text{H}^+$ 發生反應，所以 $\\text{N}$ 的毫當量數等於 $\\text{HCl}$ 的毫當量數。\n\n**$\\text{mg N} = \\text{毫當量}_{\\text{HCl}} \\times \\frac{\\text{原子量}_{\\text{N}}}{\\text{價數}}$**\n\n* **注意：** 在這個計算中，$\\text{HCl}$ 的濃度已用 $\\text{N}$ (當量) 表示，所以 $\\text{HCl}$ 的一個毫當量就對應於一個 $\\text{H}^+$ 的毫當量。我們需要將這個毫當量轉換為 $\\text{N}$ 的質量。\n* 由於 $\\text{N}$ 的原子量是 $14.007$，且我們使用的 $\\text{N}$ 換算係數（或直接根據反應，N 的價數為 1），可以直接使用以下邏輯：\n$$\\text{mg N} = \\text{毫當量}_{\\text{HCl}} \\times \\frac{\\text{原子量}_{\\text{N}}}{1000}$$\n(因為 $1 \\text{ meq}$ 相當於 $1 \\text{ mg}$ 當溶質的價數，且我們要換算到 $\\text{mg}$ 質量)\n\n**更簡潔的理解 (使用公式中的結構)：**\n公式中已經將 $\\text{N}_{\\text{HCl}}$ 和 $14.007$ 結合起來了。我們需要先將 $\\text{mg N}$ 獨立計算出來，以驗證後續的 $\\%N$ 計算。\n\n$$\\text{mg N} = (\\Delta V \\times N_{\\text{HCl}}) \\times \\frac{M_N}{1000}$$\n$$\\text{mg N} = (14.40 \\text{ mL} \\times 0.1012 \\text{ meq/mL}) \\times \\frac{14.007}{1000}$$\n$$\\text{mg N} = 1.45728 \\text{ meq} \\times 0.014007 \\text{ mg/meq}$$\n$$\\text{mg N} = 0.020417 \\text{ mg}$$\n\n**答案 2：氮的毫克數為 $0.0204 \\text{ mg}$** (四捨五入到四位有效數字)\n\n***\n\n#### 步驟三：計算 %N (Nitrogen Percentage)\n\n使用題目給定的公式進行計算。\n\n$$\\%N = \\frac{(V_{\\text{sample}} - V_{\\text{blank}}) \\times N_{\\text{HCl}} \\times 14.007}{(\\text{樣品重 } \\text{mg})} \\times 100$$\n\n首先，將樣品重量從 $\\text{g}$ 轉換為 $\\text{mg}$：\n$$\\text{樣品重 } (\\text{mg}) = 0.5012 \\text{ g} \\times 1000 \\text{ mg/g} = 501.2 \\text{ mg}$$\n\n現在代入公式：\n$$\\%N = \\frac{(14.55 - 0.15) \\times 0.1012 \\times 14.007}{501.2} \\times 100$$\n$$\\%N = \\frac{14.40 \\times 0.1012 \\times 14.007}{501.2} \\times 100$$\n$$\\%N = \\frac{20.4172}{501.2} \\times 100$$\n$$\\%N = 0.04071 \\times 100$$\n$$\\%N = 4.071 \\%$$\n\n**答案 3：$\\%N$ 為 $4.07\\%$** (四捨五入到三位小數)\n\n***\n\n#### 步驟四：計算粗蛋白質百分比 (Crude Protein, %)\n\n使用氮換算係數 ($F$) 來計算蛋白質含量。\n\n$$\\text{粗蛋白質} (\\% \\text{P}) = \\%N \\times F$$\n$$\\text{粗蛋白質} (\\% \\text{P}) = 4.071\\% \\times 6.38$$\n$$\\text{粗蛋白質} (\\% \\text{P}) = 25.966 \\%$$\n\n**答案 4：粗蛋白質為 $25.97\\%$** (四捨五入到兩位小數)\n\n---\n\n### 最終答案總結\n\n1. **HCl 的毫當量數:** $1.457 \\text{ meq}$\n2. **氮的毫克數:** $0.0204 \\text{ mg}$\n3. **$\\%N$ (氮百分比):** $4.07 \\%$\n4. **粗蛋白質 $\\%$ (Crude Protein):** $25.97 \\%$"}, {"no": 2, "src": "gemma4-e4b-nothink_K2_22", "response": "同學你好，這是一道典型的食品分析中利用凱氏氮法（Kjeldahl method）來測定蛋白質含量的計算題。這類題目需要仔細掌握化學滴定的計算、氮含量換算以及食品報告標準的換算。\n\n我會將整個過程一步一步為你詳細解析，請務必跟著每一步驟思考，這樣下次遇到類似題目就能自己解了。\n\n---\n\n### 📝 題目已知資料整理\n\n*   **樣品重量 ($W_{sample}$):** $1.0035 \\text{ g}$\n*   **標準溶液濃度 ($N_{HCl}$):** $0.1005 \\text{ N}$\n*   **滴定體積 (樣品) ($V_{sample}$):** $16.20 \\text{ mL}$\n*   **滴定體積 (空白) ($V_{blank}$):** $0.12 \\text{ mL}$\n*   **氮原子量 ($AW_N$):** $14.007$\n*   **氮換算係數 (本題使用) ($F_{N, 5.7}$):** $5.7$\n*   **氮換算係數 (比較使用) ($F_{N, 6.25}$):** $6.25$\n*   **實測水分 ($M_{water, actual}$):** $12.0\\%$\n*   **報告標準水分 ($M_{water, report}$):** $14\\%$\n\n---\n\n### 🔬 第一部分：計算 $\\text{\\%N}$ (氮百分比)\n\n凱氏氮法的原理是利用已知濃度的酸溶液滴定樣品中含有的氮（經過化學轉化後），從而確定樣品中氮的量。\n\n**步驟 1：計算實際使用的 $\\text{HCl}$ 體積 ($V_{actual}$)**\n\n$$\\text{實際使用的體積} = \\text{樣品滴定體積} - \\text{空白滴定體積}$$\n$$V_{actual} = V_{sample} - V_{blank}$$\n$$V_{actual} = 16.20 \\text{ mL} - 0.12 \\text{ mL} = 16.08 \\text{ mL}$$\n\n**步驟 2：計算樣品中氮的毫克數 ($\\text{mg N}$)**\n\n根據滴定法，物質的毫克數可以透過 $\\text{N}$ (當量數) 乘以溶液的當量濃度 ($\\text{N}$) $\\times$ 體積來計算。\n\n$$\\text{樣品中氮的毫克數} (\\text{mg N}) = \\text{溶液的當量濃度} (\\text{N}) \\times \\text{實際體積} (\\text{mL}) \\times \\text{樣品重量} (\\text{g}) \\times \\text{換算係數}$$\n\n**⚠️ 注意：** 在此類問題中，由於題目已經給定了標準溶液的 $\\text{N}$ (當量數)，且我們已知樣品的重量，我們可以利用標準滴定關係式來推導。更簡潔的方法是利用滴定反應的等摩爾關係。\n\n$$\\text{樣品中 $\\text{N}$ 的質量} (\\text{g}) = \\frac{\\text{標準溶液的當量濃度} (\\text{N}) \\times \\text{實際體積} (\\text{mL})}{\\text{樣品重量} (\\text{g})} \\times \\frac{1}{1000} \\times \\text{換算係數}$$\n\n**【簡化且標準的計算公式 (基於 $\\text{N}$ 的定義)】**\n\n$$\\text{\\%N} = \\frac{\\text{N} \\times V_{actual} \\times F_{N}}{\\text{樣品重量} (\\text{g}) \\times 1000 \\times 100} \\times 100$$\n\n**【使用 $\\text{mg}$ 單位計算 ($\\text{mg N}$ / $\\text{g 樣品}$)】**\n\n$$\\text{樣品中 $\\text{N}$ 的毫克數} (\\text{mg N}) = \\text{N} (\\text{eq/L}) \\times V_{actual} (\\text{L}) \\times \\text{樣品重量} (\\text{g}) \\times \\text{換算係數} \\times \\text{因子}$$\n*(此處需小心單位換算，最穩妥的方法是利用 $\\text{N} \\times \\text{V}$ 得到 $\\text{meq}$，再轉 $\\text{mg}$)*\n\n**✅ 採用最直觀的「當量數」計算方法：**\n\n$$\\text{樣品中 $\\text{N}$ 的質量} (\\text{g}) = \\frac{(\\text{標準溶液濃度} (\\text{N}) \\times V_{actual} (\\text{L}))}{\\text{樣品重量} (\\text{g})} \\times \\text{換算係數} \\times \\text{常數}$$\n\n**採用標準的食品分析公式 (此公式已經將 $\\text{N}$、體積、重量、係數都整合)：**\n\n$$\\text{\\%N} = \\frac{N \\times V_{actual} \\times F_N}{\\text{樣品重量} \\times 1000}$$\n\n*   $N = 0.1005 \\text{ N}$\n*   $V_{actual} = 16.08 \\text{ mL}$\n*   $F_N = 5.7$\n*   $W_{sample} = 1.0035 \\text{ g}$\n\n$$\\text{\\%N} = \\frac{0.1005 \\times 16.08 \\times 5.7}{1.0035 \\times 1000}$$\n$$\\text{\\%N} = \\frac{9.174212}{1003.5}$$\n$$\\text{\\%N} \\approx 0.0091424 \\times 100$$\n$$\\text{\\%N} \\approx 0.91424\\%$$\n\n**$\\text{\\%N}$ 答案： $\\mathbf{0.914\\%}$ (保留三位有效數字)**\n\n---\n\n### 🧪 第二部分：計算粗蛋白質 $\\text{\\%}$ (使用 $F_{N, 5.7}$)\n\n蛋白質含量是基於氮含量的換算。\n\n$$\\text{粗蛋白質 (\\%)} = \\text{\\%N} \\times \\text{氮換算係數} (F_N)$$\n$$\\text{粗蛋白質 (\\%)} = 0.91424\\% \\times 5.7$$\n$$\\text{粗蛋白質 (\\%)} \\approx 5.2292\\%$$\n\n**粗蛋白質 $\\text{\\%}$ 答案 (使用 $F_{N, 5.7}$): $\\mathbf{5.23\\%}$**\n\n---\n\n### 📊 第三部分：比較使用一般係數 $6.25$ 的蛋白質含量\n\n如果使用一般係數 $F_{N, 6.25}$，蛋白質含量會是多少？\n\n$$\\text{蛋白質 (\\%)} = \\text{\\%N} \\times 6.25$$\n$$\\text{蛋白質 (\\%)} = 0.91424\\% \\times 6.25$$\n$$\\text{蛋白質 (\\%)} \\approx 5.7140\\%$$\n\n**蛋白質多算幾個百分點？**\n\n$$\\text{差異} = 5.7140\\% - 5.2292\\%$$\n$$\\text{差異} = 0.4848\\%$$\n\n**回答：** 使用一般係數 $6.25$，蛋白質會多算約 $\\mathbf{0.48}$ **百分點**。\n\n---\n\n### 💧 第四部分：計算 $14\\%$ 水分基準的蛋白質 $\\text{\\%}$ (使用 $F_{N, 5.7}$)\n\n這個計算是將「實際測得的蛋白質含量」（基於 $12\\%$ 水分）換算成「以 $14\\%$ 水分報告的標準值」。\n\n**步驟 1：計算實際的乾物質含量 ($\\text{Dry Matter \\%}$)**\n\n$$\\text{乾物質} (\\text{\\%}) = 100\\% - \\text{實測水分} (\\text{\\%})$$\n$$\\text{乾物質} = 100\\% - 12.0\\% = 88.0\\%$$\n\n**步驟 2：計算實際的蛋白質含量（基於乾物質的比例）**\n\n我們已經算出蛋白質是 $5.2292\\%$（這是整個樣品中蛋白質的比例）。\n\n$$\\text{蛋白質在乾物質中的比例} = \\frac{\\text{蛋白質 (\\%)}}{\\text{乾物質 (\\%)}}$$\n$$\\text{蛋白質在乾物質中的比例} = \\frac{5.2292}{88.0} \\approx 0.059423$$\n\n**步驟 3：套用換算公式**\n\n題目給的換算公式是：\n$$\\text{報告值} = \\text{實際值} \\times \\frac{(100 - M_{report})}{(100 - M_{actual})}$$\n\n*   $\\text{實際值} = 5.2292\\%$ (基於 $12\\%$ 水分測得的蛋白質)\n*   $M_{report} = 14\\%$\n*   $M_{actual} = 12\\%$\n\n$$\\text{報告蛋白質 (\\%)} = 5.2292\\% \\times \\frac{(100 - 14)}{(100 - 12)}$$\n$$\\text{報告蛋白質 (\\%)} = 5.2292\\% \\times \\frac{86}{88}$$\n$$\\text{報告蛋白質 (\\%)} = 5.2292\\% \\times 0.97727$$\n$$\\text{報告蛋白質 (\\%)} \\approx 5.1099\\%$$\n\n**$14\\%$ 水分基準的蛋白質 $\\text{\\%}$ 答案 (使用 $F_{N, 5.7}$): $\\mathbf{5.11\\%}$**\n\n---\n\n### 🌟 最終答案總結\n\n請注意，在報告最終答案時，請根據題目要求保留適當的小數位數（通常是兩位或三位）。\n\n1.  **$\\text{\\%N}$ (氮百分比):** $\\mathbf{0.914\\%}$\n2.  **粗蛋白質 $\\text{\\%}$ (使用 $F_{N, 5.7}$):** $\\mathbf{5.23\\%}$\n3.  **使用 $6.25$ 係數時，多算百分點:** $\\mathbf{0.48}$ **百分點**\n4.  **$14\\%$ 水分基準的蛋白質 $\\text{\\%}$ (使用 $F_{N, 5.7}$):** $\\mathbf{5.11\\%}$"}, {"no": 3, "src": "gpt-oss-20b-low_K3_22", "response": "以下以 **零件分步** 方式說明計算過程，最後列出實測 %N 與回收率，並判斷兩個樣品是否符合合格標準。  \n\n---\n\n## 1. 基本概念\n\n| 參數 | 說明 |\n|------|------|\n| **HCl 濃度** | 0.1012 N（即 0.1012 mol L⁻¹） |\n| **氮原子量** | 14.007 g mol⁻¹ |\n| **滴定用量** | 需將所有氨（NH₃）中和，1 mol NH₃ ↔ 1 mol HCl |\n| **實測 %N** | \\(\\displaystyle \\frac{m_{\\text{N}}}{m_{\\text{樣品}}}\\times 100\\% \\) |\n| **回收率 (%)** | \\(\\displaystyle \\frac{\\%N_{\\text{實測}}}{\\%N_{\\text{理論}}}\\times 100\\% \\) |\n\n---\n\n## 2. 先算「氨的摩爾數」→「氮質量」→「%N」\n\n### (1) 硫酸銨 (NH₄)₂SO₄\n\n| 步驟 | 計算 | 結果 |\n|------|------|------|\n| 1. 滴定體積 | 22.62 mL = 0.02262 L |  |\n| 2. HCl 摩爾數 | \\(n_{\\text{HCl}} = 0.02262\\ \\text{L}\\times0.1012\\ \\text{mol L}^{-1}=0.002288\\ \\text{mol}\\) |  |\n| 3. 氮質量 | \\(m_{\\text{N}} = 0.002288\\ \\text{mol}\\times14.007\\ \\text{g mol}^{-1}=0.03206\\ \\text{g}\\) |  |\n| 4. 樣品質量 | 0.1508 g |  |\n| 5. 實測 %N | \\(\\frac{0.03206}{0.1508}\\times100=21.25\\%\\) |  |\n| 6. 回收率 | \\(\\frac{21.25}{21.20}\\times100=100.2\\%\\) |  |\n\n> **結論**：%N 21.25 % ≥ 21.20 %；回收率 100.2 % ≥ 99 % → **合格**。\n\n---\n\n### (2) 離胺酸鹽酸鹽（C₃H₆N₂O₄）\n\n| 步驟 | 計算 | 結果 |\n|------|------|------|\n| 1. 滴定體積 | 21.19 mL = 0.02119 L |  |\n| 2. HCl 摩爾數 | \\(n_{\\text{HCl}} = 0.02119\\ \\text{L}\\times0.1012\\ \\text{mol L}^{-1}=0.002146\\ \\text{mol}\\) |  |\n| 3. 氮質量 | \\(m_{\\text{N}} = 0.002146\\ \\text{mol}\\times14.007\\ \\text{g mol}^{-1}=0.03006\\ \\text{g}\\) |  |\n| 4. 樣品質量 | 0.2015 g |  |\n| 5. 實測 %N | \\(\\frac{0.03006}{0.2015}\\times100=14.93\\%\\) |  |\n| 6. 回收率 | \\(\\frac{14.93}{15.34}\\times100=97.3\\%\\) |  |\n\n> **結論**：%N 14.93 % < 15.34 %；回收率 97.3 % < 98 % → **不合格**。\n\n---\n\n## 3. 何處可能有問題？\n\n- **硫酸銨**：僅檢查蒸餾與滴定，結果合格，表示蒸餾與滴定步驟均正常。  \n- **離胺酸鹽酸鹽**：回收率偏低，且已經做過完整的**消化 → 蒸餾 → 滴定**。  \n  - 若蒸餾或滴定正確，則問題最有可能出在 **消化（完整消化）**：  \n    - 消化不完全 → 氨氣未全部產生；  \n    - 蒸餾失敗（氣泡、溶液不完全蒸餾）亦可造成氨氣流失。  \n\n> **最可能的問題**：離胺酸鹽酸鹽在消化階段未能完全轉化為氨氣，導致滴定得到的 HCl 量不足。建議檢查消化條件（時間、溫度、酸量）或重新執行消化過程。\n\n---\n\n## 4. 總結\n\n| 樣品 | 理論 %N | 實測 %N | 回收率 (%) | 是否合格 |\n|------|--------|--------|-----------|----------|\n| 硫酸銨 | 21.20 | 21.25 | 100.2 | ✔︎ |\n| 離胺酸鹽酸鹽 | 15.34 | 14.93 | 97.3 | ✖︎ |\n\n- **硫酸銨**：合格。  \n- **離胺酸鹽酸鹽**：不合格，問題最可能出在 **消化** 步驟。  \n\n如需進一步優化，可重新檢查消化條件、蒸餾設備或採用更嚴格的控制程序。祝你實驗順利！"}, {"no": 4, "src": "gpt-oss-20b-low_K4_33", "response": "**題目說明**\n\n- 原始奶粉的真實蛋白質 = **21.5 %**  \n  → 以凱氏氮法計算的蛋白質係數 = **6.38**  \n  → 原始奶粉的氮含量 \\(N_{\\text{奶粉}}\\) ：  \n  \\[\n  N_{\\text{奶粉}}=\\frac{21.5}{6.38}=3.372\\%\n  \\]\n\n- 想要使凱氏氮法計算出的「蛋白質」變成 **26.0 %**  \n  → 目標氮含量 \\(N_{\\text{目標}}\\) ：  \n  \\[\n  N_{\\text{目標}}=\\frac{26.0}{6.38}=4.073\\%\n  \\]\n\n- 三聚氰胺（含氮 66.63 %）加入後，混合物總重 100 g，  \n  其中 \\(x\\) g 為三聚氰胺，\\(100-x\\) g 為奶粉。\n\n---\n\n## 1. 先算三聚氰胺佔混合物的比例 \\(x\\)\n\n把總氮含量寫成「克氮/100 g」的形式：\n\n\\[\n\\begin{aligned}\n\\text{總氮} &= x\\,(0.6663) + (100-x)\\,(0.03372)  \\\\\n            &= 4.073\\;\\text{g} \\quad(\\text{因為 4.073 % 的 100 g = 4.073 g})\n\\end{aligned}\n\\]\n\n解方程式：\n\n\\[\n\\begin{aligned}\n0.6663x + 3.372 - 0.03372x &= 4.073 \\\\\n0.63258x &= 0.701 \\\\\nx &= \\frac{0.701}{0.63258} \\\\\nx &\\approx 1.11\\;\\text{g}\n\\end{aligned}\n\\]\n\n**答案**  \n- \\(x \\approx 1.11\\;\\text{g}\\) 三聚氰胺  \n- 三聚氰胺佔混合物的百分比：  \n  \\[\n  \\frac{1.11}{100}\\times100\\% \\approx 1.11\\%\n  \\]\n\n---\n\n## 2. 每公斤混合物中三聚氰胺的克數\n\n混合物總重 1 kg = 1000 g  \n三聚氰胺佔 1.11 % →  \n\\[\n1.11\\% \\times 1000\\;\\text{g}= 11.1\\;\\text{g}\n\\]\n\n---\n\n## 3. 混合後真正的蛋白質百分比\n\n- 原始奶粉（98.89 g）中的真蛋白質量：  \n  \\[\n  21.5\\% \\times 98.89\\;\\text{g}= 20.08\\;\\text{g}\n  \\]\n\n- 三聚氰胺不含蛋白質 → 0 g\n\n- 混合物總蛋白質量 = 20.08 g  \n- 真正蛋白質百分比：  \n  \\[\n  \\frac{20.08}{100}\\times100\\% = 20.08\\%\n  \\]\n\n---\n\n### 小結\n\n| 項目 | 結果 |\n|------|------|\n| 三聚氰胺佔混合物的 % | **1.11 %** |\n| 每公斤混合物中三聚氰胺克數 | **11.1 g** |\n| 混合後真正蛋白質 % | **20.1 %** (≈20.08 %) |\n\n這樣就能把凱氏氮法計算出的「蛋白質」從 21.5 % 提升到 26.0 %，但實際蛋白質含量仍只剩 20.1 %。"}, {"no": 5, "src": "gpt-oss-20b-low_K5_22", "response": "**概念說明**  \n凱氏氮法的測試流程大致如下：\n\n1. **取樣**：取 5.00 mL 鮮乳（密度 1.030 g mL⁻¹） → 5.00 mL × 1.030 g mL⁻¹ = **5.15 g** 鮮乳。  \n2. **消化**：把消化液定容至 100 mL。  \n3. **吸收**：取 20 mL 消化液，加入 25 mL 4 % 硼酸，吸收氨氣。  \n4. **滴定**：用 0.0500 N 標準 HCl 滴定，消耗 7.71 mL，空白（對照）滴定量為 0.10 mL。  \n5. **計算**：  \n   * 先算出實際消耗的 HCl（扣除空白）→ 得到氮的摩爾數。  \n   * 轉換成氮的質量 → 得到樣品中氮的質量。  \n   * 以樣品質量算出 %N。  \n   * 乘以蛋白質係數 6.38 得到蛋白質質量（g/100 g）。  \n   * 轉換成 100 mL 鮮乳的蛋白質含量（g/100 mL）。\n\n下面一步一步算。\n\n---\n\n## 1. 先算 HCl 的摩爾數\n\n### a. 乾淨消耗量（扣除空白）\n\\[\nV_{\\text{HCl,實際}} = 7.71 \\text{ mL} - 0.10 \\text{ mL} = 7.61 \\text{ mL}\n\\]\n\n### b. 轉成升\n\\[\nV_{\\text{HCl,實際}} = 7.61 \\text{ mL} = 0.00761 \\text{ L}\n\\]\n\n### c. 取等價數（等價數 = 正規度 × 体積）\n\\[\nE_{\\text{HCl}} = 0.0500 \\text{ N} \\times 0.00761 \\text{ L}\n              = 0.0003805 \\text{ eq}\n\\]\n\n對於 HCl，1 eq = 1 mol（因為 HCl 只提供一個 H⁺）。  \n所以氮的摩爾數 \\(n_{\\text{N}}\\) 也是：\n\n\\[\nn_{\\text{N}} = 0.0003805 \\text{ mol}\n\\]\n\n---\n\n## 2. 轉成氮的質量\n\n\\[\nm_{\\text{N}} = n_{\\text{N}} \\times M_{\\text{N}}\n             = 0.0003805 \\text{ mol} \\times 14.007 \\text{ g mol}^{-1}\n             = 0.005330 \\text{ g}\n\\]\n\n---\n\n## 3. 計算鮮乳中氮的百分比（%N）\n\n樣品質量 \\(m_{\\text{樣品}} = 5.15 \\text{ g}\\)\n\n\\[\n\\%N = \\frac{m_{\\text{N}}}{m_{\\text{樣品}}} \\times 100\n    = \\frac{0.005330}{5.15} \\times 100\n    = 0.1035 \\%\n\\]\n\n四捨五入到小數點後兩位：\n\n\\[\n\\boxed{\\%N = 0.10 \\%}\n\\]\n\n---\n\n## 4. 計算蛋白質含量 g/100 g\n\n蛋白質係數 \\(K = 6.38\\)\n\n\\[\n\\text{蛋白質 (g/100 g)} = \\%N \\times K\n                        = 0.1035 \\times 6.38\n                        = 0.661 \\text{ g}\n\\]\n\n四捨五入到小數點後兩位：\n\n\\[\n\\boxed{0.66 \\text{ g蛋白質/100 g鮮乳}}\n\\]\n\n---\n\n## 5. 計算蛋白質含量 g/100 mL\n\n先算 100 mL 鮮乳的質量（密度 1.030 g mL⁻¹）：\n\n\\[\nm_{100\\,\\text{mL}} = 100 \\text{ mL} \\times 1.030 \\text{ g mL}^{-1}\n                   = 103.0 \\text{ g}\n\\]\n\n蛋白質質量（g） = \\(\\frac{0.661 \\text{ g}}{100 \\text{ g}} \\times 103.0 \\text{ g}\\)\n\n\\[\n= 0.00661 \\times 103.0\n= 0.681 \\text{ g}\n\\]\n\n四捨五入到小數點後兩位：\n\n\\[\n\\boxed{0.68 \\text{ g蛋白質/100 mL鮮乳}}\n\\]\n\n---\n\n## 結論\n\n| 參數 | 結果 |\n|------|------|\n| %N（重量） | **0.10 %** |\n| 蛋白質 g/100 g | **0.66 g** |\n| 蛋白質 g/100 mL | **0.68 g** |\n\n這些就是按照凱氏氮法、給定數據和乳製品係數計算出的鮮乳蛋白質含量。"}, {"no": 6, "src": "gemma4-e4b-nothink_K6_22", "response": "同學你好，這是一個關於食品分析中「凱氏氮法」（Kjeldahl's Method）的計算問題。你的同學的計算步驟看起來是試圖將測得的總氮量轉換成蛋白質百分比，但他的公式和單位換算上存在一些**非常明顯的錯誤**。\n\n我會一步一步地為你詳細解釋整個計算過程，並指出他錯誤的地方。\n\n---\n\n## 🧐 問題分析與計算步驟\n\n**已知數據：**\n\n*   樣品質量（奶粉）：$m_{sample} = 0.4986 \\text{ g}$\n*   滴定液濃度（$\\text{H}_2\\text{SO}_4$）：$C_{acid} = 0.0500 \\text{ M}$\n*   消耗體積（滴定）：$V_{titration} = 14.63 \\text{ mL}$\n*   空白體積：$V_{blank} = 0.12 \\text{ mL}$\n*   氮轉蛋白質係數（Factor）：$F = 6.38$\n\n**目標：**\n\n1.  判斷同學的計算是否合理。\n2.  找出計算錯誤所在。\n3.  計算出正確的蛋白質百分比（% Protein）。\n\n---\n\n### 🧪 步驟一：計算實際消耗的滴定液體積（扣除空白）\n\n首先，必須將空白樣品消耗的體積從總消耗體積中減去，以得到真正反應的體積。\n\n$$\\text{實際消耗體積} (V_{net}) = V_{titration} - V_{blank}$$\n$$V_{net} = 14.63 \\text{ mL} - 0.12 \\text{ mL} = 14.51 \\text{ mL}$$\n\n### 🧪 步驟二：計算樣品中總氮的毫摩爾數 ($\\text{mmol}_N$)\n\n在凱氏氮法中，反應的等當性（moles）是基於酸的濃度和消耗的體積來計算的。\n\n$$\\text{總氮的毫摩爾數} (\\text{mmol}_N) = C_{acid} (\\text{mol/L}) \\times V_{net} (\\text{L})$$\n\n**注意單位換算：** $14.51 \\text{ mL} = 0.01451 \\text{ L}$\n\n$$\\text{mmol}_N = 0.0500 \\text{ mol/L} \\times 0.01451 \\text{ L}$$\n$$\\text{mmol}_N = 0.0007255 \\text{ mol}$$\n\n### 🧪 步驟三：計算樣品中總氮的質量（$\\text{mg}$ 或 $\\text{g}$）\n\n由於氮的原子量約為 $14.007 \\text{ g/mol}$，我們可以計算出樣品中含有多少克的氮。\n\n$$\\text{氮的質量} (m_N) = \\text{mmol}_N \\times \\text{原子量}_N$$\n\n**注意：** 由於 $\\text{mmol}$ 相當於 $\\text{moles} \\times 10^{-3}$，計算起來最直觀的方法是：\n\n$$\\text{氮的質量} (\\text{g}) = \\frac{C_{acid} (\\text{mol/L}) \\times V_{net} (\\text{L}) \\times \\text{原子量}_N (\\text{g/mol})}{1000 (\\text{mL/L})}$$\n\n$$\\text{氮的質量} (m_N) = 0.0500 \\text{ mol/L} \\times 0.01451 \\text{ L} \\times 14.007 \\text{ g/mol}$$\n$$m_N = 0.010167 \\text{ g}$$\n\n### 🧪 步驟四：計算總氮百分比 ($\\%N$)\n\n總氮百分比是樣品中氮的質量除以樣品總質量，再乘以 $100\\%$。\n\n$$\\%N = \\frac{m_N}{m_{sample}} \\times 100\\%$$\n$$\\%N = \\frac{0.010167 \\text{ g}}{0.4986 \\text{ g}} \\times 100\\%$$\n$$\\%N = 2.039\\%$$\n\n### 🧪 步驟五：計算蛋白質百分比 ($\\% \\text{Protein}$)\n\n最後，使用氮轉蛋白質係數（$F=6.38$）將總氮轉換為蛋白質。\n\n$$\\% \\text{Protein} = \\%N \\times F$$\n$$\\% \\text{Protein} = 2.039\\% \\times 6.38$$\n$$\\% \\text{Protein} = 13.00\\%$$\n\n---\n\n## 🆚 比較與結論\n\n### 1. 同學的計算錯誤在哪裡？\n\n同學的公式是：\n$$\\%N = (14.63 - 0.12) \\times 0.0500 \\times 14.007 \\div 498.6 \\times 100 = 2.04\\%$$\n\n**錯誤點分析：**\n\n*   **單位錯誤（最嚴重）：** 在他的公式中，他將體積 $V_{net}$ (14.51 mL) 直接乘以濃度 $C_{acid}$ (0.0500 M)，這在**沒有進行單位轉換（例如除以 1000 轉換成 L）**的情況下，結果就不是 $\\text{mol}$，而是 $\\text{mL} \\times \\text{mol/L}$，這是一個物理上不一致的單位組合。\n*   **計算邏輯：** 他的公式結構 $\\frac{V \\times C \\times MW}{m_{sample}} \\times 100$ 雖然包含了所有要素，但由於單位處理錯誤，所以得到的 $2.04\\%$ 的數值雖然接近我的結果 ($2.039\\%$)，但過程是錯誤的，只是**數值上的四捨五入和取整誤差**導致的微小差異。\n\n**總結來說，他的計算雖然得出了接近的數值，但其中間步驟的單位處理是錯誤的，不符合標準的化學計算。**\n\n### 2. 結果是否合理？\n\n*   **理論值範圍：** 一般全脂奶粉的蛋白質含量約為 $24\\% \\sim 27\\%$。\n*   **計算結果：** $\\text{Protein} = 13.0\\%$。\n*   **判斷：** **這個結果是顯著不合理的。** $13.0\\%$ 的蛋白質含量遠低於標準的 $24\\% \\sim 27\\%$ 範圍。\n\n### 3. 正確的蛋白質是多少 %？\n\n根據嚴謹的計算（如步驟一到步驟五所示）：\n\n**正確的蛋白質含量為 $13.0\\%$。**\n\n**💡 最終判斷：**\n雖然計算出來的數值是 $13.0\\%$，但由於**這個數值與已知標準（$24\\% \\sim 27\\%$）相差極大**，所以**結論「這罐奶粉蛋白質偏低」是正確的**，但這個「偏低」的程度已經是**嚴重偏低**了。這強烈暗示在實驗操作中可能發生了嚴重的誤差（例如樣品秤量錯誤、滴定儀操作錯誤、或試劑本身問題）。\n\n---\n\n## ✅ 最終答案總結\n\n1.  **同學的計算結果合理嗎？** $\\rightarrow$ **不合理** (雖然數值接近，但計算過程單位處理錯誤)。\n2.  **錯在哪裡？** $\\rightarrow$ **單位換算錯誤**（未將 $\\text{mL}$ 轉換為 $\\text{L}$，導致摩爾數的計算不正確）。\n3.  **正確的蛋白質是多少 %？** $\\rightarrow$ **$13.0\\%$**。\n\n**(提醒：請將這個 $13.0\\%$ 的結果，在報告中註明，並指出此結果與標準值 $24\\% \\sim 27\\%$ 差距過大，需檢查實驗流程。)**"}]</script>
-<script type="application/json" id="cfg">{"set": "kjel-v1", "url": "https://script.google.com/macros/s/AKfycbz0RGi3DTu0V2ftiIHJImln2PgazNndRm4ZoXZiG9SJ7DClXRzEsh-gH3GDKdR3Vol2/exec"}</script>
+<script type="application/json" id="data">[{"no": 1, "src": "gemma4-e4b-nothink_K7_11", "response": "同學你好，這是一個典型的食品化學分析問題，使用凱氏氮法來測量樣品中的氮含量，再換算成蛋白質含量。我會一步一步地為你詳細計算，請仔細看，這樣你就能掌握解題思路。\n\n---\n\n## 凱氏氮法計算步驟詳解\n\n### 題目已知資訊整理：\n\n1. **樣品重量 ($\\text{W}_{\\text{sample}}$):** $0.5000 \\text{ g}$\n2. **樣品中消耗的 $\\text{HCl}$ 體積 ($\\text{V}_{\\text{sample}}$):** $20.15 \\text{ mL}$\n3. **空白試驗消耗的 $\\text{HCl}$ 體積 ($\\text{V}_{\\text{blank}}$):** $0.15 \\text{ mL}$\n4. **$\\text{HCl}$ 濃度 ($\\text{N}_{\\text{HCl}}$):** $0.1000 \\text{ N}$ (即 $0.1000 \\text{ 毫等當量/mL}$)\n5. **氮原子量 ($\\text{M}_{\\text{N}}$):** $14.007$\n6. **黃豆氮換算係數 ($\\text{F}$):** $5.71$\n7. **公式：** $\\%\\text{N} = \\frac{(\\text{V}_{\\text{sample}} - \\text{V}_{\\text{blank}}) \\times \\text{N}_{\\text{HCl}} \\times 14.007}{\\text{樣品重 (mg)}} \\times 100$\n\n---\n\n### 步驟一：計算樣品中實際消耗的 $\\text{HCl}$ 體積 ($\\text{V}_{\\text{net}}$)\n\n首先，必須扣除空白試驗消耗的體積，以得到純粹由樣品產生的氮量。\n\n$$\\text{V}_{\\text{net}} = \\text{V}_{\\text{sample}} - \\text{V}_{\\text{blank}}$$\n$$\\text{V}_{\\text{net}} = 20.15 \\text{ mL} - 0.15 \\text{ mL}$$\n$$\\mathbf{\\text{V}_{\\text{net}} = 20.00 \\text{ mL}}$$\n\n---\n\n### 步驟二：計算 $\\text{HCl}$ 的毫當量數 (meq)\n\n「毫當量數」指的是溶液中特定試劑的毫摩爾量（$\\text{mmol}$）或毫等當量 ($\\text{meq}$)。在滴定中，$\\text{N}$ (Normality, 當量數) 直接告訴我們每單位體積有多少當量。\n\n$$\\text{毫當量數} = \\text{V}_{\\text{net}} \\times \\text{N}_{\\text{HCl}}$$\n$$\\text{毫當量數} = 20.00 \\text{ mL} \\times 0.1000 \\text{ meq/mL}$$\n$$\\mathbf{\\text{HCl} \\text{ 的毫當量數} = 2.000 \\text{ meq}}$$\n\n---\n\n### 步驟三：計算樣品中氮的毫克數 ($\\text{mg}_{\\text{N}}$)\n\n在凱氏氮法中，生成的 $\\text{NH}_3$ 最終會被 $\\text{HCl}$ 中和，$\\text{HCl}$ 的毫當量數等於樣品中氮的毫當量數。\n\n**1. 轉換單位：** 我們需要將 $\\text{meq}$ 轉換成 $\\text{mg}$。\n*   $\\text{meq}$ (毫等當量) $\\rightarrow \\text{mmol}$ (毫摩爾)\n    $$\\text{mmol}_{\\text{N}} = \\text{meq}_{\\text{N}} = 2.000 \\text{ mmol}$$\n*   $\\text{mmol}$ $\\rightarrow \\text{mg}$ (使用氮的原子量 $\\text{M}_{\\text{N}} = 14.007$)\n    $$\\text{mg}_{\\text{N}} = \\text{mmol}_{\\text{N}} \\times \\text{M}_{\\text{N}} \\times \\frac{1 \\text{ mg}}{1 \\text{ mmol}}$$\n    $$\\text{mg}_{\\text{N}} = 2.000 \\text{ mmol} \\times 14.007 \\text{ mg/mmol}$$\n    $$\\mathbf{\\text{氮的毫克數} = 28.014 \\text{ mg}}$$\n\n---\n\n### 步驟四：計算樣品中的氮百分比 ($\\%\\text{N}$)\n\n使用題目提供的公式進行計算：\n\n$$\\%\\text{N} = \\frac{(\\text{V}_{\\text{sample}} - \\text{V}_{\\text{blank}}) \\times \\text{N}_{\\text{HCl}} \\times 14.007}{\\text{樣品重 (mg)}} \\times 100$$\n\n**注意：** 題目公式中，$\\text{樣品重}$ 的單位必須是 $\\text{mg}$。\n$$\\text{樣品重 (mg)} = 0.5000 \\text{ g} \\times 1000 \\text{ mg/g} = 500.0 \\text{ mg}$$\n\n代入數值：\n$$\\%\\text{N} = \\frac{(20.00 \\text{ mL}) \\times (0.1000 \\text{ meq/mL}) \\times (14.007 \\text{ mg/meq})}{500.0 \\text{ mg}} \\times 100$$\n$$\\%\\text{N} = \\frac{28.014}{500.0} \\times 100$$\n$$\\%\\text{N} = 0.056028 \\times 100$$\n$$\\mathbf{\\%\\text{N} = 5.603\\%}$$ (四位有效數字取到 $\\text{5.603\\%}$)\n\n---\n\n### 步驟五：計算粗蛋白質百分比 ($\\text{Protein}$)\n\n使用黃豆的氮換算係數 ($\\text{F} = 5.71$)：\n\n$$\\text{粗蛋白質} (\\%) = \\%\\text{N} \\times \\text{氮換算係數}$$\n$$\\text{粗蛋白質} (\\%) = 5.603\\% \\times 5.71$$\n$$\\mathbf{\\text{粗蛋白質} = 31.99\\%}$$\n\n---\n\n## 最終答案總結\n\n| 項目 | 計算結果 | 單位 |\n| :--- | :--- | :--- |\n| **HCl 的毫當量數** | $2.000$ | $\\text{meq}$ |\n| **氮的毫克數** | $28.014$ | $\\text{mg}$ |\n| **氮百分比 ($\\%\\text{N}$)** | $5.603$ | $\\%$ |\n| **粗蛋白質百分比 ($\\text{Protein}$)** | $31.99$ | $\\%$ |"}, {"no": 2, "src": "gpt-oss-20b-low_K9_22", "response": "**1. 先算出豆漿中氮的質量**\n\n| 參數 | 數值 | 計算式 | 結果 |\n|------|------|--------|------|\n| HCl 的濃度 | 0.1000 N | — | — |\n| 標準 HCl 滴定體積（樣品） | 20.25 mL = 0.02025 L | 0.1000 N × 0.02025 L | 0.002025 eq |\n| 標準 HCl 滴定體積（空白） | 0.25 mL = 0.00025 L | 0.1000 N × 0.00025 L | 0.000025 eq |\n| **有效 HCl 量** |  | 0.002025 eq – 0.000025 eq | **0.002000 eq** |\n| 1 eq 的 HCl 能中和 1 mol NH₃ |  | — | — |\n| NH₃ 的摩爾數 |  | 0.002000 eq | **0.002000 mol** |\n| 氮的摩爾質量 | 14.007 g mol⁻¹ |  | — |\n| **氮的質量** |  | 0.002000 mol × 14.007 g mol⁻¹ | **0.028014 g** |\n\n---\n\n**2. 取樣量與樣品質量**\n\n| 參數 | 數值 | 計算式 | 結果 |\n|------|------|--------|------|\n| 取樣體積 | 10.00 mL | — | — |\n| 豆漿密度 | 1.020 g mL⁻¹ | — | — |\n| **樣品質量** |  | 10.00 mL × 1.020 g mL⁻¹ | **10.20 g** |\n\n---\n\n**3. 計算豆漿中的 %N（以重量計）**\n\n\\[\n\\%N = \\frac{\\text{氮質量}}{\\text{樣品質量}}\\times 100\n     = \\frac{0.028014\\,\\text{g}}{10.20\\,\\text{g}}\\times 100\n     = 0.2748\\%\n\\]\n\n---\n\n**4. 計算蛋白質含量**\n\n| 參數 | 數值 | 計算式 | 結果 |\n|------|------|--------|------|\n| 黃豆蛋白質換算係數 | 5.71 | — | — |\n| **蛋白質 g/100 g** |  | 0.2748 % × 5.71 | **1.569 g** |\n| **蛋白質 g/100 mL** |  | 1.569 g ÷ 10 mL × 100 mL | **15.69 g** |\n\n---\n\n### 最終答案\n\n| 量測項 | 結果 |\n|--------|------|\n| **%N（以重量計）** | **0.2748 %** |\n| **蛋白質 g/100 g** | **1.57 g** |\n| **蛋白質 g/100 mL** | **15.7 g** |\n\n> *備註：所有數值已四捨五入到小數點後兩位。*"}, {"no": 3, "src": "gpt-oss-20b-low_K3_22", "response": "以下以 **零件分步** 方式說明計算過程，最後列出實測 %N 與回收率，並判斷兩個樣品是否符合合格標準。  \n\n---\n\n## 1. 基本概念\n\n| 參數 | 說明 |\n|------|------|\n| **HCl 濃度** | 0.1012 N（即 0.1012 mol L⁻¹） |\n| **氮原子量** | 14.007 g mol⁻¹ |\n| **滴定用量** | 需將所有氨（NH₃）中和，1 mol NH₃ ↔ 1 mol HCl |\n| **實測 %N** | \\(\\displaystyle \\frac{m_{\\text{N}}}{m_{\\text{樣品}}}\\times 100\\% \\) |\n| **回收率 (%)** | \\(\\displaystyle \\frac{\\%N_{\\text{實測}}}{\\%N_{\\text{理論}}}\\times 100\\% \\) |\n\n---\n\n## 2. 先算「氨的摩爾數」→「氮質量」→「%N」\n\n### (1) 硫酸銨 (NH₄)₂SO₄\n\n| 步驟 | 計算 | 結果 |\n|------|------|------|\n| 1. 滴定體積 | 22.62 mL = 0.02262 L |  |\n| 2. HCl 摩爾數 | \\(n_{\\text{HCl}} = 0.02262\\ \\text{L}\\times0.1012\\ \\text{mol L}^{-1}=0.002288\\ \\text{mol}\\) |  |\n| 3. 氮質量 | \\(m_{\\text{N}} = 0.002288\\ \\text{mol}\\times14.007\\ \\text{g mol}^{-1}=0.03206\\ \\text{g}\\) |  |\n| 4. 樣品質量 | 0.1508 g |  |\n| 5. 實測 %N | \\(\\frac{0.03206}{0.1508}\\times100=21.25\\%\\) |  |\n| 6. 回收率 | \\(\\frac{21.25}{21.20}\\times100=100.2\\%\\) |  |\n\n> **結論**：%N 21.25 % ≥ 21.20 %；回收率 100.2 % ≥ 99 % → **合格**。\n\n---\n\n### (2) 離胺酸鹽酸鹽（C₃H₆N₂O₄）\n\n| 步驟 | 計算 | 結果 |\n|------|------|------|\n| 1. 滴定體積 | 21.19 mL = 0.02119 L |  |\n| 2. HCl 摩爾數 | \\(n_{\\text{HCl}} = 0.02119\\ \\text{L}\\times0.1012\\ \\text{mol L}^{-1}=0.002146\\ \\text{mol}\\) |  |\n| 3. 氮質量 | \\(m_{\\text{N}} = 0.002146\\ \\text{mol}\\times14.007\\ \\text{g mol}^{-1}=0.03006\\ \\text{g}\\) |  |\n| 4. 樣品質量 | 0.2015 g |  |\n| 5. 實測 %N | \\(\\frac{0.03006}{0.2015}\\times100=14.93\\%\\) |  |\n| 6. 回收率 | \\(\\frac{14.93}{15.34}\\times100=97.3\\%\\) |  |\n\n> **結論**：%N 14.93 % < 15.34 %；回收率 97.3 % < 98 % → **不合格**。\n\n---\n\n## 3. 何處可能有問題？\n\n- **硫酸銨**：僅檢查蒸餾與滴定，結果合格，表示蒸餾與滴定步驟均正常。  \n- **離胺酸鹽酸鹽**：回收率偏低，且已經做過完整的**消化 → 蒸餾 → 滴定**。  \n  - 若蒸餾或滴定正確，則問題最有可能出在 **消化（完整消化）**：  \n    - 消化不完全 → 氨氣未全部產生；  \n    - 蒸餾失敗（氣泡、溶液不完全蒸餾）亦可造成氨氣流失。  \n\n> **最可能的問題**：離胺酸鹽酸鹽在消化階段未能完全轉化為氨氣，導致滴定得到的 HCl 量不足。建議檢查消化條件（時間、溫度、酸量）或重新執行消化過程。\n\n---\n\n## 4. 總結\n\n| 樣品 | 理論 %N | 實測 %N | 回收率 (%) | 是否合格 |\n|------|--------|--------|-----------|----------|\n| 硫酸銨 | 21.20 | 21.25 | 100.2 | ✔︎ |\n| 離胺酸鹽酸鹽 | 15.34 | 14.93 | 97.3 | ✖︎ |\n\n- **硫酸銨**：合格。  \n- **離胺酸鹽酸鹽**：不合格，問題最可能出在 **消化** 步驟。  \n\n如需進一步優化，可重新檢查消化條件、蒸餾設備或採用更嚴格的控制程序。祝你實驗順利！"}, {"no": 4, "src": "gpt-oss-20b-low_K8_33", "response": "**題目重點回顧**  \n\n| 參數 | 內容 | 計算方式 |\n|------|------|----------|\n| 含氮量（濕基） | 4.80 % | 直接給出 |\n| 氮換算係數 | 6.25 | 1 g N → 6.25 g 蛋白質 |\n| 水分 | 20.0 % | 由烘箱法得到 |\n\n我們要算：\n\n1. **粗蛋白質（濕基） %**  \n2. **換算成乾基的蛋白質 %**（即每 100 g 乾物中含多少 g 蛋白質）\n\n---\n\n## 1. 濕基蛋白質 %  \n\n濕基含氮 4.80 % → 4.80 g N / 100 g 樣品  \n\n使用氮換算係數 6.25：\n\n\\[\n\\text{蛋白質（濕基）} = 4.80\\% \\times 6.25 = 30.00\\%\n\\]\n\n> **答案 1**：**30 % 蛋白質（濕基）**  \n\n---\n\n## 2. 乾基蛋白質 %  \n\n### 步驟 A：計算乾重比例  \n\n水分 20.0 % → 乾重佔 100 % – 20.0 % = **80.0 %**  \n即：每 100 g 濕樣品中，乾重為 80 g。\n\n### 步驟 B：計算蛋白質在乾重中的比例  \n\n在 100 g 濕樣品中，蛋白質為 30 g（由上一步算得）。  \n這 30 g 蛋白質分佈在 80 g 乾重上。\n\n\\[\n\\text{蛋白質（乾基）} = \\frac{30\\,\\text{g}}{80\\,\\text{g}} \\times 100\\% = 37.5\\%\n\\]\n\n> **答案 2**：**37.5 % 蛋白質（乾基）**  \n> 或者說：**每 100 g 乾物中含 37.5 g 蛋白質**。\n\n---\n\n### 小結\n\n| 參數 | 結果 |\n|------|------|\n| 粗蛋白質（濕基） | 30.0 % |\n| 粗蛋白質（乾基） | 37.5 % (即 100 g 乾物中 37.5 g 蛋白質) |\n\n這樣就完成了所有計算。祝你實驗順利！"}, {"no": 5, "src": "gpt-oss-20b-low_K4_33", "response": "**題目說明**\n\n- 原始奶粉的真實蛋白質 = **21.5 %**  \n  → 以凱氏氮法計算的蛋白質係數 = **6.38**  \n  → 原始奶粉的氮含量 \\(N_{\\text{奶粉}}\\) ：  \n  \\[\n  N_{\\text{奶粉}}=\\frac{21.5}{6.38}=3.372\\%\n  \\]\n\n- 想要使凱氏氮法計算出的「蛋白質」變成 **26.0 %**  \n  → 目標氮含量 \\(N_{\\text{目標}}\\) ：  \n  \\[\n  N_{\\text{目標}}=\\frac{26.0}{6.38}=4.073\\%\n  \\]\n\n- 三聚氰胺（含氮 66.63 %）加入後，混合物總重 100 g，  \n  其中 \\(x\\) g 為三聚氰胺，\\(100-x\\) g 為奶粉。\n\n---\n\n## 1. 先算三聚氰胺佔混合物的比例 \\(x\\)\n\n把總氮含量寫成「克氮/100 g」的形式：\n\n\\[\n\\begin{aligned}\n\\text{總氮} &= x\\,(0.6663) + (100-x)\\,(0.03372)  \\\\\n            &= 4.073\\;\\text{g} \\quad(\\text{因為 4.073 % 的 100 g = 4.073 g})\n\\end{aligned}\n\\]\n\n解方程式：\n\n\\[\n\\begin{aligned}\n0.6663x + 3.372 - 0.03372x &= 4.073 \\\\\n0.63258x &= 0.701 \\\\\nx &= \\frac{0.701}{0.63258} \\\\\nx &\\approx 1.11\\;\\text{g}\n\\end{aligned}\n\\]\n\n**答案**  \n- \\(x \\approx 1.11\\;\\text{g}\\) 三聚氰胺  \n- 三聚氰胺佔混合物的百分比：  \n  \\[\n  \\frac{1.11}{100}\\times100\\% \\approx 1.11\\%\n  \\]\n\n---\n\n## 2. 每公斤混合物中三聚氰胺的克數\n\n混合物總重 1 kg = 1000 g  \n三聚氰胺佔 1.11 % →  \n\\[\n1.11\\% \\times 1000\\;\\text{g}= 11.1\\;\\text{g}\n\\]\n\n---\n\n## 3. 混合後真正的蛋白質百分比\n\n- 原始奶粉（98.89 g）中的真蛋白質量：  \n  \\[\n  21.5\\% \\times 98.89\\;\\text{g}= 20.08\\;\\text{g}\n  \\]\n\n- 三聚氰胺不含蛋白質 → 0 g\n\n- 混合物總蛋白質量 = 20.08 g  \n- 真正蛋白質百分比：  \n  \\[\n  \\frac{20.08}{100}\\times100\\% = 20.08\\%\n  \\]\n\n---\n\n### 小結\n\n| 項目 | 結果 |\n|------|------|\n| 三聚氰胺佔混合物的 % | **1.11 %** |\n| 每公斤混合物中三聚氰胺克數 | **11.1 g** |\n| 混合後真正蛋白質 % | **20.1 %** (≈20.08 %) |\n\n這樣就能把凱氏氮法計算出的「蛋白質」從 21.5 % 提升到 26.0 %，但實際蛋白質含量仍只剩 20.1 %。"}, {"no": 6, "src": "gemma4-e4b-nothink_K6_22", "response": "同學你好，這是一個關於食品分析中「凱氏氮法」（Kjeldahl's Method）的計算問題。你的同學的計算步驟看起來是試圖將測得的總氮量轉換成蛋白質百分比，但他的公式和單位換算上存在一些**非常明顯的錯誤**。\n\n我會一步一步地為你詳細解釋整個計算過程，並指出他錯誤的地方。\n\n---\n\n## 🧐 問題分析與計算步驟\n\n**已知數據：**\n\n*   樣品質量（奶粉）：$m_{sample} = 0.4986 \\text{ g}$\n*   滴定液濃度（$\\text{H}_2\\text{SO}_4$）：$C_{acid} = 0.0500 \\text{ M}$\n*   消耗體積（滴定）：$V_{titration} = 14.63 \\text{ mL}$\n*   空白體積：$V_{blank} = 0.12 \\text{ mL}$\n*   氮轉蛋白質係數（Factor）：$F = 6.38$\n\n**目標：**\n\n1.  判斷同學的計算是否合理。\n2.  找出計算錯誤所在。\n3.  計算出正確的蛋白質百分比（% Protein）。\n\n---\n\n### 🧪 步驟一：計算實際消耗的滴定液體積（扣除空白）\n\n首先，必須將空白樣品消耗的體積從總消耗體積中減去，以得到真正反應的體積。\n\n$$\\text{實際消耗體積} (V_{net}) = V_{titration} - V_{blank}$$\n$$V_{net} = 14.63 \\text{ mL} - 0.12 \\text{ mL} = 14.51 \\text{ mL}$$\n\n### 🧪 步驟二：計算樣品中總氮的毫摩爾數 ($\\text{mmol}_N$)\n\n在凱氏氮法中，反應的等當性（moles）是基於酸的濃度和消耗的體積來計算的。\n\n$$\\text{總氮的毫摩爾數} (\\text{mmol}_N) = C_{acid} (\\text{mol/L}) \\times V_{net} (\\text{L})$$\n\n**注意單位換算：** $14.51 \\text{ mL} = 0.01451 \\text{ L}$\n\n$$\\text{mmol}_N = 0.0500 \\text{ mol/L} \\times 0.01451 \\text{ L}$$\n$$\\text{mmol}_N = 0.0007255 \\text{ mol}$$\n\n### 🧪 步驟三：計算樣品中總氮的質量（$\\text{mg}$ 或 $\\text{g}$）\n\n由於氮的原子量約為 $14.007 \\text{ g/mol}$，我們可以計算出樣品中含有多少克的氮。\n\n$$\\text{氮的質量} (m_N) = \\text{mmol}_N \\times \\text{原子量}_N$$\n\n**注意：** 由於 $\\text{mmol}$ 相當於 $\\text{moles} \\times 10^{-3}$，計算起來最直觀的方法是：\n\n$$\\text{氮的質量} (\\text{g}) = \\frac{C_{acid} (\\text{mol/L}) \\times V_{net} (\\text{L}) \\times \\text{原子量}_N (\\text{g/mol})}{1000 (\\text{mL/L})}$$\n\n$$\\text{氮的質量} (m_N) = 0.0500 \\text{ mol/L} \\times 0.01451 \\text{ L} \\times 14.007 \\text{ g/mol}$$\n$$m_N = 0.010167 \\text{ g}$$\n\n### 🧪 步驟四：計算總氮百分比 ($\\%N$)\n\n總氮百分比是樣品中氮的質量除以樣品總質量，再乘以 $100\\%$。\n\n$$\\%N = \\frac{m_N}{m_{sample}} \\times 100\\%$$\n$$\\%N = \\frac{0.010167 \\text{ g}}{0.4986 \\text{ g}} \\times 100\\%$$\n$$\\%N = 2.039\\%$$\n\n### 🧪 步驟五：計算蛋白質百分比 ($\\% \\text{Protein}$)\n\n最後，使用氮轉蛋白質係數（$F=6.38$）將總氮轉換為蛋白質。\n\n$$\\% \\text{Protein} = \\%N \\times F$$\n$$\\% \\text{Protein} = 2.039\\% \\times 6.38$$\n$$\\% \\text{Protein} = 13.00\\%$$\n\n---\n\n## 🆚 比較與結論\n\n### 1. 同學的計算錯誤在哪裡？\n\n同學的公式是：\n$$\\%N = (14.63 - 0.12) \\times 0.0500 \\times 14.007 \\div 498.6 \\times 100 = 2.04\\%$$\n\n**錯誤點分析：**\n\n*   **單位錯誤（最嚴重）：** 在他的公式中，他將體積 $V_{net}$ (14.51 mL) 直接乘以濃度 $C_{acid}$ (0.0500 M)，這在**沒有進行單位轉換（例如除以 1000 轉換成 L）**的情況下，結果就不是 $\\text{mol}$，而是 $\\text{mL} \\times \\text{mol/L}$，這是一個物理上不一致的單位組合。\n*   **計算邏輯：** 他的公式結構 $\\frac{V \\times C \\times MW}{m_{sample}} \\times 100$ 雖然包含了所有要素，但由於單位處理錯誤，所以得到的 $2.04\\%$ 的數值雖然接近我的結果 ($2.039\\%$)，但過程是錯誤的，只是**數值上的四捨五入和取整誤差**導致的微小差異。\n\n**總結來說，他的計算雖然得出了接近的數值，但其中間步驟的單位處理是錯誤的，不符合標準的化學計算。**\n\n### 2. 結果是否合理？\n\n*   **理論值範圍：** 一般全脂奶粉的蛋白質含量約為 $24\\% \\sim 27\\%$。\n*   **計算結果：** $\\text{Protein} = 13.0\\%$。\n*   **判斷：** **這個結果是顯著不合理的。** $13.0\\%$ 的蛋白質含量遠低於標準的 $24\\% \\sim 27\\%$ 範圍。\n\n### 3. 正確的蛋白質是多少 %？\n\n根據嚴謹的計算（如步驟一到步驟五所示）：\n\n**正確的蛋白質含量為 $13.0\\%$。**\n\n**💡 最終判斷：**\n雖然計算出來的數值是 $13.0\\%$，但由於**這個數值與已知標準（$24\\% \\sim 27\\%$）相差極大**，所以**結論「這罐奶粉蛋白質偏低」是正確的**，但這個「偏低」的程度已經是**嚴重偏低**了。這強烈暗示在實驗操作中可能發生了嚴重的誤差（例如樣品秤量錯誤、滴定儀操作錯誤、或試劑本身問題）。\n\n---\n\n## ✅ 最終答案總結\n\n1.  **同學的計算結果合理嗎？** $\\rightarrow$ **不合理** (雖然數值接近，但計算過程單位處理錯誤)。\n2.  **錯在哪裡？** $\\rightarrow$ **單位換算錯誤**（未將 $\\text{mL}$ 轉換為 $\\text{L}$，導致摩爾數的計算不正確）。\n3.  **正確的蛋白質是多少 %？** $\\rightarrow$ **$13.0\\%$**。\n\n**(提醒：請將這個 $13.0\\%$ 的結果，在報告中註明，並指出此結果與標準值 $24\\% \\sim 27\\%$ 差距過大，需檢查實驗流程。)**"}]</script>
+<script type="application/json" id="cfg">{"set": "kjel-v2", "url": "https://script.google.com/macros/s/AKfycbz0RGi3DTu0V2ftiIHJImln2PgazNndRm4ZoXZiG9SJ7DClXRzEsh-gH3GDKdR3Vol2/exec"}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
