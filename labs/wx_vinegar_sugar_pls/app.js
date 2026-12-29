@@ -30,7 +30,8 @@
     return rows;
   }
   const num = v => { const x = parseFloat(String(v).trim()); return isFinite(x) ? x : null; };
-  const bottleOf = name => String(name).trim().replace(/_(\d+)(_.*)?$/, '');
+  // 瓶號一律轉大寫，檔名打 c05_1 或 C05_1 都對得上主表
+  const bottleOf = name => String(name).trim().replace(/_(\d+)(_.*)?$/, '').toUpperCase();
 
   function readSpectra(text) {
     const rows = parseCSV(text);
@@ -111,7 +112,7 @@
     const map = {};
     rows.slice(1).forEach(r => {
       const g = k => (col(k) >= 0 ? String(r[col(k)] || '').trim() : '');
-      const s = g('sample');
+      const s = g('sample').toUpperCase();
       if (!s) return;
       map[s] = { sample: s, set: g('set').toLowerCase(), group: g('group'), category: g('category'), sugarType: g('sugar_type'),
         acid: num(g('acid_g100mL')), sugar: num(g('sugar_g100mL')), pal: g('PAL') };
